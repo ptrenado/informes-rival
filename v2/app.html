@@ -35,7 +35,7 @@
       ok({docs:s.docs.map(function(x){return{id:x.id,data:function(){return unpack(x)}}})})
     },err||function(){})},
     doc:function(id){var r=db.collection(col).doc(id);return{
-      set:function(o){return r.set(pack(o)).catch(function(e){banner('Error al guardar ('+col+'): '+(e&&e.code||e&&e.message||e));throw e})},
+      set:function(o){return Promise.resolve().then(function(){return r.set(pack(o))}).catch(function(e){banner('Error al guardar ('+col+'): '+(e&&e.code||e&&e.message||e));throw e})},
       delete:function(){return r.delete().catch(function(e){banner('Error al borrar ('+col+'): '+(e&&e.code||e&&e.message||e));throw e})},
       get:function(){return r.get().then(function(s){return{exists:s.exists,data:function(){return s.exists?unpack(s):null}}})}}}}}};
   var assetsApi={
