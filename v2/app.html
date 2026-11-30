@@ -13,7 +13,9 @@
   if(sd) Object.defineProperty(HTMLImageElement.prototype,'src',{get:sd.get,set:function(v){sd.set.call(this,fix(v))},configurable:true});
   var cd=Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype,'cssText');
   if(cd) Object.defineProperty(CSSStyleDeclaration.prototype,'cssText',{get:cd.get,set:function(v){cd.set.call(this,fix(v))},configurable:true});
-  function pack(o){return {j:JSON.stringify(o)}}
+  var PO=window.parent.Object;
+  function pobj(k,v){var x=new PO();x[k]=v;return x}
+  function pack(o){return pobj('j',JSON.stringify(o))}
   function unpack(s){var x=s.data(); if(x&&typeof x.j==='string'){try{return JSON.parse(x.j)}catch(e){}} return x}
   var imgsReady=null;
   function loadImgs(){
@@ -41,7 +43,7 @@
   var assetsApi={
     upload:function(blob,opts){return toDataURL(blob).then(function(u){
       if(u.length>950000) return Promise.reject(new Error('Imagen demasiado grande'));
-      var id=rid(); return db.collection('imgs').doc(id).set({d:u}).then(function(){BM[id]=u;return{id:id,url:'/_blob/'+id}})})},
+      var id=rid(); return db.collection('imgs').doc(id).set(pobj('d',u)).then(function(){BM[id]=u;return{id:id,url:'/_blob/'+id}})})},
     delete:function(id){delete BM[id];return db.collection('imgs').doc(id).delete()},
     list:function(){return Promise.resolve({assets:[],usage:{}})}};
   window.claude={use:function(n){
