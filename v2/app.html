@@ -37,11 +37,11 @@
       ok({docs:s.docs.map(function(x){return{id:x.id,data:function(){return unpack(x)}}})})
     },err||function(){})},
     doc:function(id){var r=db.collection(col).doc(id);return{
-      set:function(o){return Promise.resolve().then(function(){return r.set(pack(o))}).catch(function(e){banner('Error al guardar ('+col+'/'+id+'): '+(e&&e.code||'')+' · '+String(e&&e.message||e).slice(0,220)+' · tamaño '+(function(){try{return JSON.stringify(o).length}catch(x){return 'no-json'}})());throw e})},
-      delete:function(){return r.delete().catch(function(e){banner('Error al borrar ('+col+'): '+(e&&e.code||e&&e.message||e));throw e})},
+      set:function(o){if(window.__MOB)return Promise.resolve();return Promise.resolve().then(function(){return r.set(pack(o))}).catch(function(e){banner('Error al guardar ('+col+'/'+id+'): '+(e&&e.code||'')+' · '+String(e&&e.message||e).slice(0,220)+' · tamaño '+(function(){try{return JSON.stringify(o).length}catch(x){return 'no-json'}})());throw e})},
+      delete:function(){if(window.__MOB)return Promise.resolve();return r.delete().catch(function(e){banner('Error al borrar ('+col+'): '+(e&&e.code||e&&e.message||e));throw e})},
       get:function(){return r.get().then(function(s){return{exists:s.exists,data:function(){return s.exists?unpack(s):null}}})}}}}}};
   var assetsApi={
-    upload:function(blob,opts){return toDataURL(blob).then(function(u){
+    upload:function(blob,opts){if(window.__MOB)return Promise.reject(new Error('Solo lectura en el móvil'));return toDataURL(blob).then(function(u){
       if(u.length>950000) return Promise.reject(new Error('Imagen demasiado grande'));
       var id=rid(); return db.collection('imgs').doc(id).set(pobj('d',u)).then(function(){BM[id]=u;return{id:id,url:'/_blob/'+id}})})},
     delete:function(id){delete BM[id];return db.collection('imgs').doc(id).delete()},
@@ -582,6 +582,23 @@ body.tv .tabs{flex-wrap:wrap;overflow:visible}@media(min-width:701px){
 .cv-start .cv-title b{font-size:clamp(34px,6vw,64px)}
 @media(max-width:700px){.cv2{grid-template-columns:1fr!important}}
 .coach-av{width:64px;height:64px;border-radius:50%;flex:none;background:var(--surface-2) center/cover no-repeat;border:3px solid var(--line);display:flex;align-items:center;justify-content:center;font:700 18px/1 var(--f-display);color:var(--muted)}
+
+/* ===== MÓVIL: solo lectura, sin pizarra, tabla de minutos compacta ===== */
+html.mob [data-act="add-ev"],html.mob [data-act="add-sub"],html.mob [data-act="alta-player"],html.mob [data-act="bg-del"],html.mob [data-act="coach-photo-del"],html.mob [data-act="cover-edit"],html.mob [data-act="crest-del"],html.mob [data-act="del-ev"],html.mob [data-act="del-match"],html.mob [data-act="del-player"],html.mob [data-act="del-sub"],html.mob [data-act="del-team"],html.mob [data-act="est-photo-del"],html.mob [data-act="foto-del"],html.mob [data-act="gen-final"],html.mob [data-act="import-ffcv"],html.mob [data-act="import-roster"],html.mob [data-act="load-acta"],html.mob [data-act="new-match"],html.mob [data-act="new-team"],html.mob [data-act="cancel-new-team"],html.mob [data-act="pj-hide"],html.mob [data-act="pj-show"],html.mob [data-act="pj-unhide"],html.mob [data-act="reset-campo"],html.mob [data-act="tk-add"],html.mob [data-act="tk-del"],html.mob [data-act="upd-j"],html.mob [data-act="xi-reset"],html.mob [data-act="open-pizarra"],html.mob .pj-x,html.mob label:has(input[type=file]){display:none!important}
+html.mob [data-act="pick"],html.mob [data-act="xi-pick"]{pointer-events:none}
+html.mob .pitch.big .tk{touch-action:auto}
+@media(max-width:860px){
+ html.mob table.st .c2.c0,html.mob table.st .c2{min-width:96px;max-width:104px;left:0;padding-left:6px;padding-right:6px;white-space:normal}
+ html.mob table.st .c1{display:none}
+ html.mob .pj-ph,html.mob .pj-d,html.mob small.lic{display:none}
+ html.mob .pj-nm{font-size:12px;line-height:1.2;white-space:normal;word-break:break-word}
+ html.mob table.st th,html.mob table.st td{padding:5px 4px}
+ html.mob .cl{min-width:26px;height:24px;font-size:11.5px;padding:0 3px}
+ html.mob table.st th.jn{min-width:32px}
+ html.mob table.st:has(th.jn) th:nth-child(3),html.mob table.st:has(th.jn) td:nth-child(3){display:none}
+ html.mob table.st:has(th.jn) th:nth-child(2),html.mob table.st:has(th.jn) td:nth-child(2){padding:5px 3px;font-size:11px}
+ html.mob table.st th.jn small{font-size:8px}
+}
 </style>
 
 <div id="tbg" aria-hidden="true"></div><div id="gbg" aria-hidden="true"></div>
@@ -603,6 +620,15 @@ body.tv .tabs{flex-wrap:wrap;overflow:visible}@media(min-width:701px){
 <datalist id="forms"><option value="1-4-4-2"><option value="1-4-3-3"><option value="1-4-2-3-1"><option value="1-4-1-4-1"><option value="1-4-3-2-1"><option value="1-4-4-1-1"><option value="1-4-5-1"><option value="1-4-3-1-2"><option value="1-4-1-2-1-2"><option value="1-3-5-2"><option value="1-3-4-3"><option value="1-3-4-1-2"><option value="1-5-3-2"><option value="1-5-4-1"><option value="1-3-4-2-1"><option value="1-3-1-4-2"></datalist>
 <datalist id="positions"><option value="Portero"><option value="Lateral derecho"><option value="Lateral izquierdo"><option value="Central derecho"><option value="Central izquierdo"><option value="Central"><option value="Pivote"><option value="Mediocentro"><option value="Interior derecho"><option value="Interior izquierdo"><option value="Mediapunta"><option value="Extremo derecho"><option value="Extremo izquierdo"><option value="Delantero centro"><option value="Segundo delantero"></datalist>
 
+<script>
+(function(){var m=false;try{m=/Android|iPhone|iPod|Mobi/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820)}catch(e){}
+window.__MOB=m; if(m){document.documentElement.classList.add('mob');
+ var q=0,ro=function(){q=0;try{document.querySelectorAll('textarea,input:not([type=search]):not([type=checkbox]):not([type=radio]):not([type=button])').forEach(function(e){if(e.type==='file')e.disabled=true;else e.readOnly=true});
+  document.querySelectorAll('select[data-cv],select[data-k]:not([data-f="team-select"]),select[data-f]:not([data-f="team-select"]):not([data-f^="pref:"])').forEach(function(e){e.disabled=true})}catch(e){}};
+ var go=function(){if(!q)q=requestAnimationFrame(ro)};
+ new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true}); document.addEventListener('DOMContentLoaded',go);}
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -643,7 +669,7 @@ const TABS2=[['partido','Partido'],['fichas','Fichas de jugador'],['campo','Plan
 const TABICON={golesL:'⚽',clasL:'🏆',partido:'⚽',fichas:'🪪',campo:'👥',plantilla:'👥',stats:'📊',juego:'🎯',alin:'📋',informe:'📄'};
 const LEVX=[['golesL','Goles'],['clasL','Clasificación']];
 const isLevT=t=>{try{return !!t&&ffCodOf(t)===LEV_COD}catch(e){return false}};
-const tabsList=()=>(S.view==='app'&&isLevT(team()))?TABS2.concat(LEVX):TABS2;
+const tabsList=()=>((S.view==='app'&&isLevT(team()))?TABS2.concat(LEVX):TABS2).filter(t=>!(window.__MOB&&t[0]==='pizarra'));
 const PLN=()=>S.fmt==='2'?'Jugadores':'Plantilla';
 
 const S={teams:[],players:[],matches:[],liga:[],actas:[],ffcv:[],view:'start',coverEdit:false,teamId:null,matchId:null,tab:'partido',
@@ -718,7 +744,7 @@ let PITCH='',PITCHH='';
 const wq=new Map();
 function pendingFor(col,id){const s=wq.get(col+'/'+id);return s&&(s.busy||s.pending||s.deferred)?s.latest:null}
 function schedule(col,obj,defer){
-  if(!S.db) return;
+  if(!S.db||window.__MOB) return;
   const k=col+'/'+obj.id; let s=wq.get(k);
   if(!s){s={busy:false,pending:null,latest:null,deferred:false,t:0};wq.set(k,s)}
   s.latest=obj; clearTimeout(s.t);
@@ -741,7 +767,7 @@ function commit(col,obj,o){
 }
 function removeDoc(col,id){
   S[col]=S[col].filter(x=>x.id!==id);
-  if(S.db){const s=wq.get(col+'/'+id);if(s){clearTimeout(s.t);wq.delete(col+'/'+id)}
+  if(S.db&&!window.__MOB){const s=wq.get(col+'/'+id);if(s){clearTimeout(s.t);wq.delete(col+'/'+id)}
     S.db.collection(col).doc(id).delete().catch(()=>toast('No se pudo eliminar.'))}
 }
 const patchMatch=(p,o)=>{const m=curMatch();if(m)commit('matches',Object.assign({},m,p),o)};
@@ -1366,7 +1392,7 @@ function startHTML(){
    +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>3ª RFEF · Grupo 6</b><span>Temporada 2026-2027</span></div></div>'
    +'<div class="cv5 cv2">'
    +tile('open-lev',cr,'Atlético Levante',chips(['Plantilla','Alineaciones','Estadísticas','Goles','Clasificación']),'#8E1B3C')
-   +tile('open-riv','⚔️','Rivales',chips(['Equipos','Datos goles','Clasificación','Árbitros','Pizarra']),'#1E3A8A')
+   +tile('open-riv','⚔️','Rivales',chips(window.__MOB?['Equipos','Datos goles','Clasificación','Árbitros']:['Equipos','Datos goles','Clasificación','Árbitros','Pizarra']),'#1E3A8A')
    +'</div></div>';
 }
 async function updClick(){
@@ -2010,7 +2036,7 @@ function act(name,el,ev){
     case 'open-lev': { const t=ensureTeam('Atlético Levante'); S.teamId=t.id; lsSet('fr.team',t.id); S.matchId=null; S.cardSel=null; S.tab='partido'; S.view='app'; S.fromStart=true; ensureSelection(); render(); window.scrollTo(0,0); break }
     case 'open-equipos': if(S.coverEdit) break; S.view='equipos'; render(); window.scrollTo(0,0); break;
     case 'upd-j': updClick(); break;
-    case 'open-pizarra': if(S.coverEdit) break; S.view='pizarra'; render(); window.scrollTo(0,0); break;
+    case 'open-pizarra': if(S.coverEdit||window.__MOB) break; S.view='pizarra'; render(); window.scrollTo(0,0); break;
     case 'open-liga': if(S.coverEdit) break; S.view='liga'; render(); window.scrollTo(0,0); break;
     case 'liga-tab': S.ligaTab=el.dataset.v; render(); break;
     case 'clas-mode': S.clasMode=el.dataset.m; render(); break;
@@ -2170,7 +2196,7 @@ document.addEventListener('keydown',e=>{
 /* arrastrar jugadores sobre el campo (pestaña Plantilla, formato 2) */
 let DRAG=null;
 document.addEventListener('pointerdown',e=>{
-  if(e.target.closest&&e.target.closest('.tk-x')) return; const tk=e.target.closest&&e.target.closest('.pitch.big .tk[data-pid]'); if(!tk||e.button>0) return;
+  if(window.__MOB) return; if(e.target.closest&&e.target.closest('.tk-x')) return; const tk=e.target.closest&&e.target.closest('.pitch.big .tk[data-pid]'); if(!tk||e.button>0) return;
   const pitch=tk.closest('.pitch.big'); const r=pitch.getBoundingClientRect(); const tr=tk.getBoundingClientRect();
   DRAG={tk:tk,pitch:pitch,dx:e.clientX-(tr.left+tr.width/2),dy:e.clientY-(tr.top+46*(r.height/TK.H)),moved:false,pid:tk.dataset.pid};
   try{tk.setPointerCapture(e.pointerId)}catch(_){}
