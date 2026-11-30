@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Administración · Informes de Rival</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#16205f}
+h1{font-size:22px}h2{font-size:17px;margin:24px 0 6px}.box{border:1px solid #cfd6f5;border-radius:12px;padding:14px 16px;margin:12px 0;background:#f7f8ff}
+input[type=text],input[type=password],input[type=file]{padding:9px 10px;border:1px solid #9aa6e0;border-radius:8px;font-size:15px;margin:4px 6px 4px 0}
+button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+#log{white-space:pre-wrap;font:13px/1.45 ui-monospace,monospace;background:#0b1233;color:#cfe;border-radius:10px;padding:12px;min-height:80px;max-height:340px;overflow:auto}
+.warn{color:#8a1c1c}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script></head><body>
+<h1>Administración · Informes de Rival</h1>
+<div class="box" id="b1"><b>1. Entrar como administrador</b><br>
+<input id="em" type="text" placeholder="tu email de administrador" autocomplete="username"><input id="pw" type="password" placeholder="contraseña" autocomplete="current-password"><button id="in">Entrar</button> <span id="who"></span></div>
+<div class="box" id="b2" style="display:none"><b>2. Cargar una copia de datos</b> (la primera vez, el archivo <code>seed.json</code>)<br>
+<p class="warn">Sustituye los documentos que tengan el mismo nombre. Úsalo con cuidado.</p>
+<input id="file" type="file" accept=".json"><button id="imp" disabled>Cargar</button></div>
+<div class="box" id="b3" style="display:none"><b>3. Descargar copia de seguridad</b> de todo lo que hay ahora en la base de datos<br><button id="exp">Descargar copia</button></div>
+<h2>Registro</h2><div id="log"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)}, L=function(t){var l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
+firebase.initializeApp(window.FIREBASE_CONFIG); var auth=firebase.auth(), db=firebase.firestore();
+auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
+$('in').onclick=function(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(function(){L('Sesión iniciada.')}).catch(function(e){L('No se pudo entrar: '+(e.code||e.message))})};
+var DATA=null;
+$('file').onchange=function(){var f=this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){try{DATA=JSON.parse(r.result);var n=0;Object.keys(DATA.docs).forEach(function(c){n+=Object.keys(DATA.docs[c]).length});n+=Object.keys(DATA.imgs||{}).length;L('Archivo leído: '+n+' documentos.');$('imp').disabled=false}catch(e){L('Archivo no válido.')}}; r.readAsText(f)};
+$('imp').onclick=async function(){
+  if(!DATA||!confirm('¿Cargar estos datos en la base de datos?')) return; $('imp').disabled=true;
+  var items=[]; Object.keys(DATA.docs).forEach(function(c){Object.keys(DATA.docs[c]).forEach(function(id){items.push([c,id,{j:JSON.stringify(DATA.docs[c][id])}])})});
+  Object.keys(DATA.imgs||{}).forEach(function(id){items.push(['imgs',id,{d:DATA.imgs[id]}])});
+  var b=db.batch(), n=0, bytes=0, done=0;
+  for(var i=0;i<items.length;i++){
+    var it=items[i], sz=JSON.stringify(it[2]).length;
+    if(n>0&&(n>=100||bytes+sz>4000000)){try{await b.commit()}catch(e){L('ERROR: '+(e.code||e.message));$('imp').disabled=false;return} done+=n;L(done+' / '+items.length);b=db.batch();n=0;bytes=0}
+    b.set(db.collection(it[0]).doc(it[1]),it[2]); n++; bytes+=sz;
+  }
+  try{await b.commit();done+=n;L(done+' / '+items.length+'  ✔ Terminado.')}catch(e){L('ERROR: '+(e.code||e.message))}
+  $('imp').disabled=false;
+};
+$('exp').onclick=async function(){
+  var out={docs:{},imgs:{}}, cols=['teams','players','matches','liga','actas','ffcv','export'];
+  for(var k=0;k<cols.length;k++){var s=await db.collection(cols[k]).get();out.docs[cols[k]]={};s.docs.forEach(function(d){var v=d.data();out.docs[cols[k]][d.id]=v.j?JSON.parse(v.j):v});L(cols[k]+': '+s.size)}
+  var si=await db.collection('imgs').get(); si.docs.forEach(function(d){out.imgs[d.id]=d.data().d}); L('imgs: '+si.size);
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download='copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();L('Copia descargada.');
+};
+})();
+</script></body></html>
