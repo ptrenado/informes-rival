@@ -85,7 +85,8 @@ async function review(d){
   PEND={d:d,news:news,ch:ch,nn:nn,aa:aa,addN:addN,addA:addA};
   $('rev').innerHTML='<pre style="white-space:pre-wrap;background:#fff;border:1px solid #cfd6f5;border-radius:8px;padding:8px;margin:8px 0">'+rows.join('\n').replace(/</g,'&lt;')+'\n\nNombres de jugador nuevos: '+addN.length+' · árbitros nuevos: '+addA.length+(d.skipped&&d.skipped.length?'\nSin jugar / sin acta: '+d.skipped.length:'')+'</pre>'+
     (news.length+ch.length+addN.length+addA.length?'<button id="apply">Guardar en la base de datos ('+news.length+' nuevas, '+ch.length+' cambiadas)</button>':'<b>No hay nada que guardar.</b>');
-  var b=$('apply'); if(b) b.onclick=apply; L('Revisa el resumen y pulsa Guardar.');
+  var b=$('apply'); if(b) b.onclick=apply; var same=d.actas.length-news.length-ch.length; L('Resultado: '+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios. '+(b?'Revisa el resumen y pulsa Guardar.':'Nada que guardar: todo coincide con lo que ya hay.'));
+  $('rev').insertAdjacentHTML('afterbegin','<div style="padding:8px 10px;margin:8px 0;border-radius:8px;background:#e6f4ea;color:#14532d;font-weight:700">'+news.length+' nuevas · '+ch.length+' cambiadas · '+same+' sin cambios</div>');
 }
 async function apply(){
   var P=PEND; if(!P) return; $('apply').disabled=true;
