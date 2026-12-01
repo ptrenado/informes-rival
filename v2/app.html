@@ -2344,7 +2344,31 @@ function roleTags(p,n){
 }
 const HIDM=()=>ligaDoc().hid||{};
 const isHid=(tc,pc)=>((HIDM()[tc])||[]).map(String).indexOf(String(pc))>=0;
-function ligaSet(k,v){const d=ligaDoc(), nd=Object.assign({},d,{[k]:v}); const i=S.liga.findIndex(x=>x.id==='g6'); if(i>=0)S.liga[i]=nd; else S.liga.push(nd); schedule('liga',nd,false)}
+let _lq=Promise.resolve();
+/* Guardado SEGURO de la clasificación/notas: solo se envían los campos que han cambiado y se aplican sobre la versión actual del servidor,
+   para que una copia antigua o incompleta de este navegador no pueda borrar lo que han escrito otros (ni lo anterior). */
+function ligaSet(k,v){
+  if(window.__MOB) return;
+  const d=ligaDoc(), oldV=d[k]||{}, nd=Object.assign({},d,{[k]:v}); const i=S.liga.findIndex(x=>x.id==='g6'); if(i>=0)S.liga[i]=nd; else S.liga.push(nd);
+  const J=x=>JSON.stringify(x===undefined?null:x), ch=[];
+  const subs=new Set(Object.keys(oldV).concat(Object.keys(v||{})));
+  subs.forEach(sk=>{const a=oldV[sk], b=(v||{})[sk];
+    if(a&&b&&typeof a==='object'&&typeof b==='object'&&!Array.isArray(a)&&!Array.isArray(b)){const fs=new Set(Object.keys(a).concat(Object.keys(b))); fs.forEach(f=>{if(J(a[f])!==J(b[f])) ch.push([sk,f,b[f],b[f]===undefined])})}
+    else if(J(a)!==J(b)) ch.push([sk,null,b,b===undefined])});
+  if(!ch.length) return;
+  _lq=_lq.then(async()=>{
+    if(!S.db) return;
+    let srv=null,ok=false; try{const r=await S.db.collection('liga').doc('g6').get(); ok=true; srv=r.exists?r.data():null}catch(e){}
+    let base=srv; if(!base){ const loc=S.liga.find(x=>x.id==='g6'); base=ok?{id:'g6'}:(loc?Object.assign({},loc):null); }
+    if(!base){toast('No se pudo guardar: los datos aún no se han cargado.'); return}
+    const m=Object.assign({},base,{id:'g6'}); m[k]=Object.assign({},base[k]||{});
+    ch.forEach(c=>{const sk=c[0],f=c[1],val=c[2],del=c[3];
+      if(f===null){ if(del) delete m[k][sk]; else m[k][sk]=val }
+      else{ const cur=(m[k][sk]&&typeof m[k][sk]==='object'&&!Array.isArray(m[k][sk]))?Object.assign({},m[k][sk]):{}; if(del) delete cur[f]; else cur[f]=val; m[k][sk]=cur }});
+    const j=S.liga.findIndex(x=>x.id==='g6'); if(j>=0) S.liga[j]=m; else S.liga.push(m);
+    try{await S.db.collection('liga').doc('g6').set(m)}catch(e){toast('No se pudo guardar el último cambio.')}
+  });
+}
 function hideToggle(tc,pc,on){const h=Object.assign({},HIDM()); const l=(h[tc]||[]).map(String).filter(x=>x!==String(pc)); if(on) l.push(String(pc)); h[tc]=l; ligaSet('hid',h); render()}
 const XIF=['4-3-3','4-4-2','4-2-3-1','4-1-4-1','4-3-1-2','4-4-1-1','4-5-1','3-5-2','3-4-3','3-4-1-2','5-3-2','5-4-1'];
 function codOf(tc){for(const a of (S.actas||[])){if(String(a.L)===String(tc))return a.L;if(String(a.V)===String(tc))return a.V}return tc}
