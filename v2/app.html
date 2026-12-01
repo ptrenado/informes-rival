@@ -629,6 +629,38 @@ window.__MOB=m; if(m){document.documentElement.classList.add('mob');
  new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true}); document.addEventListener('DOMContentLoaded',go);}
 })();
 </script>
+<script>
+/* Dictado por voz (solo administrador): botón 🎤 junto a los cuadros de notas; transcribe con el reconocimiento de voz de Chrome */
+(function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR||window.__MOB) return;
+ function isAdmin(){try{var u=window.parent.__FB.auth.currentUser;return !!(u&&u.email&&!/@staff\.informes-rival\.app$/i.test(u.email))}catch(e){return false}}
+ var rec=null,cur=null,want=false;
+ function stop(){want=false;if(rec){try{rec.stop()}catch(e){}}}
+ function finish(){var c=cur;cur=null;rec=null;want=false;if(!c)return;c.btn.textContent='🎤 Dictar';c.btn.style.background='';c.btn.style.color='';c.ta.value=c.ta.value.replace(/[ \t]+$/,'');c.ta.dispatchEvent(new Event('change',{bubbles:true}))}
+ function begin(ta,btn,base){
+  var r=new SR(); r.lang='es-ES'; r.continuous=true; r.interimResults=true; rec=r; var fin='';
+  r.onresult=function(e){var itm='';for(var i=e.resultIndex;i<e.results.length;i++){var x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else itm+=x[0].transcript}
+   ta.value=(base?base.replace(/\s+$/,'')+' ':'')+fin+itm};
+  r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;alert('Para dictar, permite el micrófono en Chrome (icono del candado junto a la dirección).')}};
+  r.onend=function(){if(want&&cur){base=ta.value;try{begin(ta,btn,base)}catch(e){finish()}}else finish()};
+  r.start();
+ }
+ function toggle(ta,btn){
+  if(cur&&cur.ta===ta){stop();return}
+  if(cur){stop()}
+  cur={ta:ta,btn:btn};want=true;btn.textContent='⏹ Parar (grabando…)';btn.style.background='#B3261E';btn.style.color='#fff';
+  try{begin(ta,btn,ta.value)}catch(e){finish()}
+ }
+ var q=0;function add(){q=0;if(!isAdmin())return;document.querySelectorAll('textarea[data-cv]').forEach(function(ta){
+  if(ta.nextElementSibling&&ta.nextElementSibling.className==='micbtn')return;
+  var b=document.createElement('button');b.type='button';b.className='micbtn';b.textContent='🎤 Dictar';b.title='Dicta con la voz y se escribe en el cuadro';
+  b.style.cssText='margin:4px 0 0;padding:4px 10px;border:1px solid var(--line,#ccc);border-radius:999px;background:transparent;font:600 12px system-ui,sans-serif;cursor:pointer;color:inherit';
+  b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();toggle(ta,b)});
+  ta.parentNode.insertBefore(b,ta.nextSibling)})}
+ var go=function(){if(!q)q=requestAnimationFrame(add)};
+ new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',go);setTimeout(go,1500);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
