@@ -629,62 +629,6 @@ window.__MOB=m; if(m){document.documentElement.classList.add('mob');
  new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true}); document.addEventListener('DOMContentLoaded',go);}
 })();
 </script>
-<script>
-/* Dictado por voz (solo administrador): botón 🎤 junto a los cuadros de notas; transcribe con el reconocimiento de voz de Chrome */
-(function(){
- var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR||window.__MOB) return;
- function isAdmin(){try{var u=window.parent.__FB.auth.currentUser;return !!(u&&u.email&&!/@staff\.informes-rival\.app$/i.test(u.email))}catch(e){return false}}
- var rec=null,cur=null,want=false;
- function fmt(t){
-  t=' '+t.replace(/\s+/g,' ')+' ';
-  var R=[[/ punto y aparte /gi,'.\n'],[/ punto y seguido /gi,'. '],[/ nueva l[ií]nea /gi,'\n'],[/ salto de l[ií]nea /gi,'\n'],[/ puntos suspensivos /gi,'... '],[/ punto y coma /gi,'; '],[/ dos puntos /gi,': '],[/ abrir par[eé]ntesis /gi,' ('],[/ cerrar par[eé]ntesis /gi,') '],[/ abrir interrogaci[oó]n /gi,' ¿'],[/ (cerrar )?interrogaci[oó]n /gi,'? '],[/ abrir exclamaci[oó]n /gi,' ¡'],[/ (cerrar )?exclamaci[oó]n /gi,'! '],[/ coma /gi,', '],[/ punto /gi,'. '],[/ signo m[aá]s /gi,' + '],[/ signo menos /gi,' - '],[/ gui[oó]n /gi,' - '],[/ barra /gi,'/']];
-  for(var k=0;k<2;k++) R.forEach(function(r){t=t.replace(r[0],r[1])});
-  t=t.replace(/[ \t]+([.,;:?!)\n])/g,'$1').replace(/([(¿¡])[ \t]+/g,'$1').replace(/ +\n/g,'\n').trim();
-  return t;
- }
- function cap(t){return t.replace(/^(\s*)([a-záéíóúñü])/i,function(m,s,c){return s+c.toUpperCase()}).replace(/([.!?]\s+|\n\s*)([a-záéíóúñü])/gi,function(m,s,c){return s+c.toUpperCase()}).replace(/([¿¡])([a-záéíóúñü])/gi,function(m,s,c){return s+c.toUpperCase()})}
- function join(base,raw){
-  var seg=fmt(raw); if(!seg) return base||'';
-  var b=(base||'').replace(/[ \t]+$/,'');
-  var fresh=!b||/[.!?]\s*$|\n\s*$/.test(b);
-  if(fresh) seg=cap(seg); else seg=seg.replace(/([.!?]\s+|\n\s*)([a-záéíóúñü])/gi,function(m,s,c){return s+c.toUpperCase()});
-  var sep=!b?'':(/^[.,;:?!)\n]/.test(seg)?'':(/\n$/.test(b)?'':' '));
-  return b+sep+seg;
- }
-
- function stop(){want=false;if(rec){try{rec.stop()}catch(e){}}}
- function finish(){var c=cur;cur=null;rec=null;want=false;if(!c)return;c.btn.textContent='🎤 Dictar';c.btn.style.background='';c.btn.style.color='';c.ta.value=c.ta.value.replace(/[ \t]+$/,'');c.ta.dispatchEvent(new Event('change',{bubbles:true}))}
- function begin(ta,btn,base){
-  var r=new SR(); r.lang='es-ES'; r.continuous=true; r.interimResults=true; rec=r; var fin='';
-  r.onresult=function(e){var itm='';for(var i=e.resultIndex;i<e.results.length;i++){var x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else itm+=x[0].transcript}
-   ta.value=join(base,fin+itm)};
-  r.onerror=function(e){var er=e&&e.error,msg=null;
-   if(er==='not-allowed'||er==='service-not-allowed'){want=false;msg='Micrófono bloqueado: Chrome no deja usarlo en esta web (o macOS no se lo permite a Chrome).'}
-   else if(er==='audio-capture'){want=false;msg='Chrome no detecta ningún micrófono que funcione.'}
-   else if(er==='network'){want=false;msg='Sin conexión con el servicio de voz de Chrome.'}
-   else if(er==='no-speech'||er==='aborted'){msg=null}
-   else{want=false;msg='Error de dictado: '+er}
-   if(msg){try{toast(msg)}catch(x){alert(msg)}}};
-  r.onstart=function(){try{toast('Escuchando… habla ahora')}catch(x){}};
-  r.onend=function(){if(want&&cur){base=ta.value;try{begin(ta,btn,base)}catch(e){finish()}}else finish()};
-  r.start();
- }
- function toggle(ta,btn){
-  if(cur&&cur.ta===ta){stop();return}
-  if(cur){stop()}
-  cur={ta:ta,btn:btn};want=true;btn.textContent='⏹ Parar (grabando…)';btn.style.background='#B3261E';btn.style.color='#fff';
-  try{begin(ta,btn,ta.value)}catch(e){finish()}
- }
- var q=0;function add(){q=0;if(!isAdmin())return;document.querySelectorAll('textarea[data-cv]').forEach(function(ta){
-  if(ta.nextElementSibling&&ta.nextElementSibling.className==='micbtn')return;
-  var b=document.createElement('button');b.type='button';b.className='micbtn';b.textContent='🎤 Dictar';b.title='Dicta con la voz y se escribe en el cuadro';
-  b.style.cssText='margin:4px 0 0;padding:4px 10px;border:1px solid var(--line,#ccc);border-radius:999px;background:transparent;font:600 12px system-ui,sans-serif;cursor:pointer;color:inherit';
-  b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();toggle(ta,b)});
-  ta.parentNode.insertBefore(b,ta.nextSibling)})}
- var go=function(){if(!q)q=requestAnimationFrame(add)};
- new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',go);setTimeout(go,1500);
-})();
-</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
