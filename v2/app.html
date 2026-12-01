@@ -641,7 +641,14 @@ window.__MOB=m; if(m){document.documentElement.classList.add('mob');
   var r=new SR(); r.lang='es-ES'; r.continuous=true; r.interimResults=true; rec=r; var fin='';
   r.onresult=function(e){var itm='';for(var i=e.resultIndex;i<e.results.length;i++){var x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else itm+=x[0].transcript}
    ta.value=(base?base.replace(/\s+$/,'')+' ':'')+fin+itm};
-  r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){want=false;alert('Para dictar, permite el micrófono en Chrome (icono del candado junto a la dirección).')}};
+  r.onerror=function(e){var er=e&&e.error,msg=null;
+   if(er==='not-allowed'||er==='service-not-allowed'){want=false;msg='Micrófono bloqueado: Chrome no deja usarlo en esta web (o macOS no se lo permite a Chrome).'}
+   else if(er==='audio-capture'){want=false;msg='Chrome no detecta ningún micrófono que funcione.'}
+   else if(er==='network'){want=false;msg='Sin conexión con el servicio de voz de Chrome.'}
+   else if(er==='no-speech'||er==='aborted'){msg=null}
+   else{want=false;msg='Error de dictado: '+er}
+   if(msg){try{toast(msg)}catch(x){alert(msg)}}};
+  r.onstart=function(){try{toast('Escuchando… habla ahora')}catch(x){}};
   r.onend=function(){if(want&&cur){base=ta.value;try{begin(ta,btn,base)}catch(e){finish()}}else finish()};
   r.start();
  }
