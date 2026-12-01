@@ -637,7 +637,7 @@ window.__MOB=m; if(m){document.documentElement.classList.add('mob');
  var rec=null,cur=null,want=false;
  function fmt(t){
   t=' '+t.replace(/\s+/g,' ')+' ';
-  var R=[[/ punto y aparte /gi,'.\n'],[/ punto y seguido /gi,'. '],[/ nueva l[ií]nea /gi,'\n'],[/ salto de l[ií]nea /gi,'\n'],[/ puntos suspensivos /gi,'... '],[/ punto y coma /gi,'; '],[/ dos puntos /gi,': '],[/ abrir par[eé]ntesis /gi,' ('],[/ cerrar par[eé]ntesis /gi,') '],[/ abrir interrogaci[oó]n /gi,' ¿'],[/ (cerrar )?interrogaci[oó]n /gi,'? '],[/ abrir exclamaci[oó]n /gi,' ¡'],[/ (cerrar )?exclamaci[oó]n /gi,'! '],[/ coma /gi,', '],[/ punto /gi,'. '],[/ gui[oó]n /gi,' - '],[/ barra /gi,'/']];
+  var R=[[/ punto y aparte /gi,'.\n'],[/ punto y seguido /gi,'. '],[/ nueva l[ií]nea /gi,'\n'],[/ salto de l[ií]nea /gi,'\n'],[/ puntos suspensivos /gi,'... '],[/ punto y coma /gi,'; '],[/ dos puntos /gi,': '],[/ abrir par[eé]ntesis /gi,' ('],[/ cerrar par[eé]ntesis /gi,') '],[/ abrir interrogaci[oó]n /gi,' ¿'],[/ (cerrar )?interrogaci[oó]n /gi,'? '],[/ abrir exclamaci[oó]n /gi,' ¡'],[/ (cerrar )?exclamaci[oó]n /gi,'! '],[/ coma /gi,', '],[/ punto /gi,'. '],[/ signo m[aá]s /gi,' + '],[/ signo menos /gi,' - '],[/ gui[oó]n /gi,' - '],[/ barra /gi,'/']];
   for(var k=0;k<2;k++) R.forEach(function(r){t=t.replace(r[0],r[1])});
   t=t.replace(/[ \t]+([.,;:?!)\n])/g,'$1').replace(/([(¿¡])[ \t]+/g,'$1').replace(/ +\n/g,'\n').trim();
   return t;
