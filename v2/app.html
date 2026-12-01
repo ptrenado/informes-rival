@@ -635,12 +635,29 @@ window.__MOB=m; if(m){document.documentElement.classList.add('mob');
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR||window.__MOB) return;
  function isAdmin(){try{var u=window.parent.__FB.auth.currentUser;return !!(u&&u.email&&!/@staff\.informes-rival\.app$/i.test(u.email))}catch(e){return false}}
  var rec=null,cur=null,want=false;
+ function fmt(t){
+  t=' '+t.replace(/\s+/g,' ')+' ';
+  var R=[[/ punto y aparte /gi,'.\n'],[/ punto y seguido /gi,'. '],[/ nueva l[ií]nea /gi,'\n'],[/ salto de l[ií]nea /gi,'\n'],[/ puntos suspensivos /gi,'... '],[/ punto y coma /gi,'; '],[/ dos puntos /gi,': '],[/ abrir par[eé]ntesis /gi,' ('],[/ cerrar par[eé]ntesis /gi,') '],[/ abrir interrogaci[oó]n /gi,' ¿'],[/ (cerrar )?interrogaci[oó]n /gi,'? '],[/ abrir exclamaci[oó]n /gi,' ¡'],[/ (cerrar )?exclamaci[oó]n /gi,'! '],[/ coma /gi,', '],[/ punto /gi,'. '],[/ gui[oó]n /gi,' - '],[/ barra /gi,'/']];
+  for(var k=0;k<2;k++) R.forEach(function(r){t=t.replace(r[0],r[1])});
+  t=t.replace(/[ \t]+([.,;:?!)\n])/g,'$1').replace(/([(¿¡])[ \t]+/g,'$1').replace(/ +\n/g,'\n').trim();
+  return t;
+ }
+ function cap(t){return t.replace(/^(\s*)([a-záéíóúñü])/i,function(m,s,c){return s+c.toUpperCase()}).replace(/([.!?]\s+|\n\s*)([a-záéíóúñü])/gi,function(m,s,c){return s+c.toUpperCase()}).replace(/([¿¡])([a-záéíóúñü])/gi,function(m,s,c){return s+c.toUpperCase()})}
+ function join(base,raw){
+  var seg=fmt(raw); if(!seg) return base||'';
+  var b=(base||'').replace(/[ \t]+$/,'');
+  var fresh=!b||/[.!?]\s*$|\n\s*$/.test(b);
+  if(fresh) seg=cap(seg); else seg=seg.replace(/([.!?]\s+|\n\s*)([a-záéíóúñü])/gi,function(m,s,c){return s+c.toUpperCase()});
+  var sep=!b?'':(/^[.,;:?!)\n]/.test(seg)?'':(/\n$/.test(b)?'':' '));
+  return b+sep+seg;
+ }
+
  function stop(){want=false;if(rec){try{rec.stop()}catch(e){}}}
  function finish(){var c=cur;cur=null;rec=null;want=false;if(!c)return;c.btn.textContent='🎤 Dictar';c.btn.style.background='';c.btn.style.color='';c.ta.value=c.ta.value.replace(/[ \t]+$/,'');c.ta.dispatchEvent(new Event('change',{bubbles:true}))}
  function begin(ta,btn,base){
   var r=new SR(); r.lang='es-ES'; r.continuous=true; r.interimResults=true; rec=r; var fin='';
   r.onresult=function(e){var itm='';for(var i=e.resultIndex;i<e.results.length;i++){var x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else itm+=x[0].transcript}
-   ta.value=(base?base.replace(/\s+$/,'')+' ':'')+fin+itm};
+   ta.value=join(base,fin+itm)};
   r.onerror=function(e){var er=e&&e.error,msg=null;
    if(er==='not-allowed'||er==='service-not-allowed'){want=false;msg='Micrófono bloqueado: Chrome no deja usarlo en esta web (o macOS no se lo permite a Chrome).'}
    else if(er==='audio-capture'){want=false;msg='Chrome no detecta ningún micrófono que funcione.'}
