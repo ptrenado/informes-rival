@@ -2345,6 +2345,14 @@ function roleTags(p,n){
 }
 const HIDM=()=>ligaDoc().hid||{};
 const isHid=(tc,pc)=>((HIDM()[tc])||[]).map(String).indexOf(String(pc))>=0;
+let _spT=0;
+function savePill(ok){
+  let el=document.getElementById('svpill'); if(!el){el=document.createElement('div');el.id='svpill';el.setAttribute('role','status');
+    el.style.cssText='position:fixed;right:14px;top:12px;z-index:9999;padding:7px 14px;border-radius:999px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:opacity .3s;pointer-events:none';document.body.appendChild(el)}
+  clearTimeout(_spT); el.style.opacity='1';
+  if(ok){el.textContent='✓ Guardado';el.style.background='#1E7A4C';el.style.color='#fff';_spT=setTimeout(()=>{el.style.opacity='0'},1800)}
+  else{el.textContent='⚠ NO se ha guardado. No cierres la pestaña y avisa al administrador';el.style.background='#B3261E';el.style.color='#fff';el.style.pointerEvents='auto'}
+}
 let _lq=Promise.resolve();
 /* Guardado SEGURO de la clasificación/notas: solo se envían los campos que han cambiado y se aplican sobre la versión actual del servidor,
    para que una copia antigua o incompleta de este navegador no pueda borrar lo que han escrito otros (ni lo anterior). */
@@ -2367,7 +2375,7 @@ function ligaSet(k,v){
       if(f===null){ if(del) delete m[k][sk]; else m[k][sk]=val }
       else{ const cur=(m[k][sk]&&typeof m[k][sk]==='object'&&!Array.isArray(m[k][sk]))?Object.assign({},m[k][sk]):{}; if(del) delete cur[f]; else cur[f]=val; m[k][sk]=cur }});
     const j=S.liga.findIndex(x=>x.id==='g6'); if(j>=0) S.liga[j]=m; else S.liga.push(m);
-    try{await S.db.collection('liga').doc('g6').set(m)}catch(e){toast('No se pudo guardar el último cambio.')}
+    try{await S.db.collection('liga').doc('g6').set(m); savePill(true)}catch(e){savePill(false)}
   });
 }
 function hideToggle(tc,pc,on){const h=Object.assign({},HIDM()); const l=(h[tc]||[]).map(String).filter(x=>x!==String(pc)); if(on) l.push(String(pc)); h[tc]=l; ligaSet('hid',h); render()}
