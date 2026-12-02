@@ -25,6 +25,10 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bm" href="#" style="display:inline-block;padding:6px 12px;background:#25317f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada FFCV</a></li>
 <li>Abre en ffcv.es el listado de partidos de la jornada que quieras cargar y pulsa ese favorito. Tarda ~1 minuto (una acta cada 6 segundos).</li>
 <li>Vuelve aquí: aparecerá el resumen para revisar y un botón para guardar.</li></ol>
+<div style="margin:14px 0;padding:12px;border:2px dashed #25317f;border-radius:10px"><b>PRUEBA — favoritos FIJOS (los arrastras una sola vez y se actualizan solos):</b>
+<a id="bmf1" href="#" style="display:inline-block;margin:6px 8px 0 0;padding:6px 12px;background:#25317f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">FFCV (fijo)</a>
+<a id="bmf2" href="#" style="display:inline-block;margin:6px 0 0;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">RFEF (fijo)</a>
+<div style="font-size:13px;margin-top:6px">Arrastra uno a favoritos, abre la FFCV (o la RFEF) y púlsalo. Si sale el mensaje de «Cargando…» o la ventanita de siempre, funciona. Si sale «BLOQUEADO», esa web no permite cargarlo y seguimos con los favoritos normales.</div></div>
 <p><b>Árbitros en RFEF (DH Juvenil y 2ª RFEF, todo de una vez):</b> arrastra también <a id="bm2" href="#" style="display:inline-block;padding:6px 12px;background:#8E1B3C;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada RFEF</a> a favoritos; abre en marcadores.rfef.es el listado de la jornada de División de Honor Juvenil Grupo 7 y púlsalo; el favorito mira solo las mismas fechas en 2ª RFEF (5 grupos) y solo descarga las actas de árbitros del Grupo 6.</p>
 <details><summary>Si no llegan los datos, pégalos aquí</summary><textarea id="paste" rows="3" style="width:100%" placeholder="Pega aquí lo copiado"></textarea><button id="pasteGo">Usar lo pegado</button></details>
 <div id="rev"></div><div id="rev2"></div></div>
@@ -109,6 +113,8 @@ var COLLECT="(async function(ADMIN){\n  /* Se ejecuta en ffcv.es, en la pesta\u0
 var ADMIN_URL=location.origin+location.pathname;
 $('bm').href='javascript:void('+encodeURIComponent('('+COLLECT+')('+JSON.stringify(ADMIN_URL)+')')+')';
 $('bm2').href='javascript:void('+encodeURIComponent('('+COLLECT2+')('+JSON.stringify(ADMIN_URL)+')')+')';
+function LOAD(f){return "javascript:void(function(){var u='https://ptrenado.github.io/informes-rival/v2/"+f+"?'+Date.now();var s=document.createElement('script');s.src=u;s.onerror=function(){alert('BLOQUEADO: esta web no deja cargar el favorito fijo. Usa el favorito normal de la página de administración.')};(document.head||document.documentElement).appendChild(s)}())"}
+$('bmf1').href=LOAD('ffcv.js');$('bmf2').href=LOAD('rfef.js');
 $('bm2').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 $('bm').onclick=function(e){e.preventDefault();alert('No lo pulses aquí: arrástralo a la barra de favoritos.')};
 window.addEventListener('message',function(ev){
