@@ -1,5 +1,6 @@
 name: exp-ffcv
 on:
+  workflow_dispatch:
   push:
     branches: [exp-ffcv]
 jobs:
