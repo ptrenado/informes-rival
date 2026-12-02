@@ -1,0 +1,17 @@
+name: exp-ffcv
+on:
+  push:
+    branches: [exp-ffcv]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probar lectura de la FFCV desde un servidor
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
+          B="https://ffcv.es/competiciones"
+          echo "== portada"; curl -s -m 30 -o /tmp/a.html -w "http %{http_code} bytes %{size_download}\n" -A "$UA" "$B/?view=partidos&cod_temporada=22&cod_competicion=905431604&cod_grupo=905431605&cod_jornada=13"
+          echo "== listado json"; curl -s -m 30 -o /tmp/b.json -w "http %{http_code} bytes %{size_download}\n" -A "$UA" -H "Referer: $B/" -H "X-Requested-With: XMLHttpRequest" "$B/api/partidos/resultados_por_grupo_jornada_data.php?cod_temporada=22&cod_competicion=905431604&cod_grupo=905431605&cod_jornada=13&grupo_nombre=Grupo%206&competicion_nombre=3%C2%AA%20RFEF"
+          head -c 300 /tmp/b.json; echo
+          echo "== ficha partido"; curl -s -m 30 -o /tmp/c.json -w "http %{http_code} bytes %{size_download}\n" -A "$UA" -H "Referer: $B/" -H "X-Requested-With: XMLHttpRequest" "$B/api/partidos/ficha_partido_ajax.php?cod_partido=26470763"
+          head -c 300 /tmp/c.json; echo
