@@ -4202,7 +4202,7 @@ function viewConv(){
    +'<span style="display:inline-flex;gap:6px;align-items:end"><label class="cvl" style="margin:0">Otro jugador<input class="in" id="cv-xn" data-cvf="xn" placeholder="Nº" maxlength="2" inputmode="numeric" style="width:64px;display:block"></label><input class="in" id="cv-xm" data-cvf="xm" placeholder="NOMBRE" maxlength="16" style="width:150px"><button type="button" class="btn" data-act="cv-addx">Añadir</button></span></div>'
    +'<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">Cambiar cómo sale el nombre de cada jugador</summary><p class="hint">Déjalo vacío para usar el nombre corto de la plantilla.</p><div class="cvals">'+aliases+'</div></details></section>'
    +'</div><aside class="cvprev"><canvas id="cv-canvas" width="1190" height="1684" aria-label="Vista previa de la convocatoria"></canvas>'
-   +'<div class="row" style="margin-top:10px"><button type="button" class="btn primary" data-act="cv-save" style="width:100%;font-weight:700;padding:12px"'+dis+'>⤓ Guardar imagen (PNG)</button></div>'
+   +'<div class="row" style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><button type="button" class="btn primary" data-act="cv-save" style="font-weight:700;padding:12px"'+dis+'>⤓ Guardar imagen (PNG)</button><button type="button" class="btn primary" data-act="cv-copy" style="font-weight:700;padding:12px">⧉ Copiar imagen</button></div>'
    +'<p class="hint" style="margin:6px 0 0">Imagen vertical de 1190 × 1684 px, lista para enviar por WhatsApp.</p></aside></div>';
 }
 function cvOnInput(el){
@@ -4218,6 +4218,16 @@ function cvOnChange(el){
   if(k==='rival'){ cvSet({rival:el.value},true); render(); return }
   if(k==='cit'||k==='par'){ const v=cvTime(el.value); el.value=v; cvSet(k==='cit'?{cit:v}:{par:v}); cvDrawSoon(); return }
   if(k&&k.slice(0,3)==='al:'){ render() }
+}
+async function cvCopyImg(btn){
+  await withBusy(btn,async()=>{
+    await cvDraw(); const cv=document.getElementById('cv-canvas'); if(!cv) return;
+    try{
+      if(!navigator.clipboard||!window.ClipboardItem) throw new Error('noclip');
+      const p=toBlob(cv); await navigator.clipboard.write([new ClipboardItem({'image/png':p})]);
+      toast('Imagen copiada: pégala en WhatsApp.');
+    }catch(e){ toast('Tu navegador no permite copiar la imagen. Usa «Guardar imagen».') }
+  });
 }
 async function cvSaveImg(btn){
   await withBusy(btn,async()=>{
