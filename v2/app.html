@@ -265,6 +265,8 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .cvals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.cval{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;align-items:center;font-weight:700}
 .cvprev{position:sticky;top:8px}.cvprev canvas{width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.28);background:#111}
 
+.app{max-width:none}
+
 .homefull{padding:0!important}.homefull .app{max-width:none;margin:0}.homefull .cover.cv-home{height:100vh;min-height:520px;border-radius:0;box-shadow:none;padding:14px clamp(14px,2vw,32px) clamp(14px,2.4vh,26px)}
 @media(max-width:900px){.homefull .cover.cv-home{height:auto}}
 @media(max-width:760px){.cv-tile{flex-basis:100%}}
@@ -1556,7 +1558,7 @@ function applyChrome(){
   } else if(gl||S.view==='refs'||S.view==='liga'||S.view==='pizarra'||S.view==='conv'){ { const pb=$('#posbox'); if(pb) pb.innerHTML='' }
     const g=$('#gbg'); if(gl&&g&&!g.dataset.on){g.dataset.on='1'; g.innerHTML='<div class="g"></div><div class="pl"><svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#1E7A4C" stroke-width="5"><rect x="40" y="40" width="920" height="560"/><line x1="500" y1="40" x2="500" y2="600"/><circle cx="500" cy="320" r="90"/><rect x="40" y="170" width="150" height="300"/><rect x="810" y="170" width="150" height="300"/></g></svg></div><div class="lg"></div>'}
     if(gl&&g){const lg=g.querySelector('.lg'), rf=ligaDoc().rfef; if(lg&&rf) lg.setAttribute('style','background-image:url(\'/_blob/'+rf+'\')')}
-    h1.className='big'; if(gl) h1.textContent='⚽ Datos goles 26‑27'; else if(S.view==='liga') h1.textContent='🏆 Clasificación y rankings'; else if(S.view==='pizarra') h1.textContent='📐 Pizarra táctica'; else if(S.view==='conv') h1.innerHTML='📋 Convocatoria<span class="pr-badge">A prueba</span>'; else h1.innerHTML='<span class="tcr" style="background:none">'+ICARB+'</span><span>Árbitros</span>'; sb.textContent=GEN+' · 3ª RFEF Grupo 6';
+    h1.className='big'; if(gl) h1.textContent='⚽ Datos goles 26‑27'; else if(S.view==='liga') h1.textContent='🏆 Clasificación y rankings'; else if(S.view==='pizarra') h1.textContent='📐 Pizarra táctica'; else if(S.view==='conv') h1.textContent='📋 Convocatoria'; else h1.innerHTML='<span class="tcr" style="background:none">'+ICARB+'</span><span>Árbitros</span>'; sb.textContent=GEN+' · 3ª RFEF Grupo 6';
   } else { { const pb=$('#posbox'); if(pb) pb.innerHTML='' } h1.className=''; h1.textContent=GEN; sb.textContent='Alineaciones del rival y fichas de jugador, listas para guardar en imagen o PDF.' }
 }
 function render(){
@@ -2067,6 +2069,7 @@ function act(name,el,ev){
     case 'cv-addx': { const n=($('#cv-xn')||{}).value||'', m=(($('#cv-xm')||{}).value||'').trim(); if(!m){toast('Escribe el nombre.');break} const c=cvGet(); cvSet({extra:c.extra.concat([{n:n.replace(/\D/g,'').slice(0,2),m:m}])},true); render(); break }
     case 'cv-delx': { const c=cvGet(), e=c.extra.slice(); e.splice(+el.dataset.i,1); cvSet({extra:e},true); render(); break }
     case 'cv-save': cvSaveImg(el); break;
+    case 'cv-copy': cvCopyImg(el); break;
     case 'open-lev-data': { const t=ensureTeam('Atlético Levante'); S.teamId=t.id; lsSet('fr.team',t.id); S.matchId=null; S.cardSel=null; S.tab='partido'; S.view='app'; S.fromStart=true; ensureSelection(); render(); window.scrollTo(0,0); break }
     case 'open-equipos': if(S.coverEdit) break; S.view='equipos'; render(); window.scrollTo(0,0); break;
     case 'upd-j': updClick(); break;
@@ -4166,7 +4169,7 @@ function levMenuHTML(){
    +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>Atlético Levante</b><span>3ª RFEF · Grupo 6 · Temporada 2026-2027</span></div></div>'
    +'<div class="cv5 cv3">'
    +tile('open-lev-data',cr,'Datos At. Levante',chips(['Plantilla','Alineaciones','Estadísticas','Goles','Clasificación']),'#8E1B3C')
-   +tile('open-conv','📋','Convocatoria',chips(['Imagen para WhatsApp','1ª / 2ª equipación','Escudos y dorsales']),'#1E3A8A','A prueba')
+   +tile('open-conv','📋','Convocatoria',chips(['Imagen para WhatsApp','1ª / 2ª equipación','Escudos y dorsales']),'#1E3A8A')
    +tile('open-plan','📅','Planificación Semanal',chips(['Semana','Imagen para WhatsApp']),'#0F766E','Próximamente',true)
    +'</div></div>';
 }
@@ -4183,7 +4186,7 @@ function viewConv(){
   const chips=roster.map(p=>{ const on=c.sel.indexOf(p.id)>=0; return '<button type="button" class="cvchip" data-act="cv-tog" data-pid="'+esc(p.id)+'" aria-pressed="'+on+'"><b>'+esc(p.number==null||p.number===''?'–':p.number)+'</b><span>'+esc(cvName(p,c)||'(sin nombre)')+'</span></button>' }).join('');
   const extras=c.extra.map((e,i)=>'<button type="button" class="cvchip" aria-pressed="true" data-act="cv-delx" data-i="'+i+'" title="Quitar"><b>'+esc(e.n||'–')+'</b><span>'+esc(String(e.m||'').toUpperCase())+' ✕</span></button>').join('');
   const aliases=roster.map(p=>'<label class="cval"><span>'+esc(p.number==null?'':p.number)+'</span><input class="in" data-cvf="al:'+esc(p.id)+'" data-k="cvf-al-'+esc(p.id)+'" value="'+esc((c.alias&&c.alias[p.id])||'')+'" placeholder="'+esc(String(shortOf(p)||p.name||'').toUpperCase())+'" maxlength="16" autocomplete="off"></label>').join('');
-  return '<div class="pr-note"><b>A PRUEBA</b> · La Convocatoria está en pruebas: el diseño puede cambiar y puede haber fallos. Lo que guardes aquí lo ve el resto del staff.</div>'
+  return ''
    +'<div class="cvx"><div>'
    +'<section class="panel"><h2>Partido</h2><div class="cvrow">'
    +'<div><label class="cvl" for="cv-jor">Jornada nº '+auto('jor',c.jor!=='')+'</label><input class="in" id="cv-jor" data-cvf="jor" data-k="cvf-jor" value="'+esc(E.jor)+'" maxlength="3" inputmode="numeric" autocomplete="off"></div>'
