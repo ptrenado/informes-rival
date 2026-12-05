@@ -861,7 +861,9 @@ function subscribe(col){
       if(k.indexOf(col+'/')===0&&(s.busy||s.pending||s.deferred)&&s.latest&&!next.find(x=>x.id===s.latest.id)) next.push(s.latest);
     });
     if(S.loaded[col]&&sortKey(next)===sortKey(S[col])) return;
-    S[col]=next; S.loaded[col]=true; ensureSelection(); render();
+    S[col]=next; S.loaded[col]=true; ensureSelection();
+    if(S.view==='plan'){ const ae=document.activeElement; if(S.plLab||S.plEdit||(ae&&ae.dataset&&ae.dataset.plf)) return }
+    render();
   },()=>{S.loaded[col]=true;toast('No se pudieron leer algunos datos.');render()});
 }
 
