@@ -310,6 +310,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .plcard{background:var(--surface,#fff);border-radius:12px;padding:16px;width:min(420px,100%);max-height:calc(var(--u) * 90);overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.4)}.plcard.wide{width:min(720px,100%)}.plcard h2{margin:0 0 6px}
 .pllg{margin:10px 0 2px;font:800 13px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:#2F4A93}
 .pllab{display:flex;flex-direction:column;gap:6px}.pllr{display:grid;grid-template-columns:34px minmax(0,1.4fr) minmax(0,1fr) 38px;gap:6px;align-items:center;border-left:6px solid var(--sc);padding-left:6px}.pllr img{width:30px;height:26px;object-fit:contain}.pllr .in{padding:6px;min-width:0}
+.plnav{display:inline-flex;align-items:center;gap:8px;margin-left:18px;flex-wrap:wrap}.plnavt{font:600 14px/1 var(--f-body);display:inline-flex;align-items:center;gap:8px}.plnavt b{font:800 18px/1 var(--f-display)}
 @media(max-width:900px){.plgrid{overflow-x:auto;grid-template-columns:repeat(7,minmax(118px,1fr))}.plbarx{flex-wrap:wrap}}
 
 .app{max-width:none}
@@ -2128,6 +2129,7 @@ function act(name,el,ev){
     case 'pl-editok': plAct('editok',el); break;
     case 'pl-editreset': plAct('editreset',el); break;
     case 'pl-lab': plAct('lab',el); break;
+    case 'pl-nav': plAct('nav',el); break;
     case 'pl-tpl': plAct('tpl',el); break;
     case 'pl-tplok': plAct('tplok',el); break;
     case 'pl-tplfill': plAct('tplfill',el); break;
