@@ -508,7 +508,7 @@ table.st tbody tr.lev>td{background:color-mix(in srgb,#4F8DF7 11%,var(--surface)
 .fx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}.fx-col{border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--c) 8%,var(--surface-2));border-left:4px solid var(--c)}.fx-col h3{margin:0 0 8px;font:700 14px var(--f-display);letter-spacing:.07em;text-transform:uppercase;color:var(--c)}.fx-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.fx-row:last-child{border-bottom:0}.fx-row b{display:block}.fx-row small{color:var(--muted);font-size:12px}.fx-row .fd{text-align:right;white-space:nowrap;color:var(--muted);font-size:12.5px}
 
 .tk .fb.a{background:#7B4FD6}.tk .mt{background:#fff;color:var(--sh-ink);border:1.5px solid var(--sh-ink);border-radius:9px;font:700 12px/15px var(--f-display);padding:0 7px;white-space:nowrap;letter-spacing:.02em;margin-top:1px}
-.cp-tab{width:100%;table-layout:fixed}.cp-tab th:nth-child(1){width:40px}.cp-tab th:nth-child(11){width:44px}.cp-tab td,.cp-tab th{overflow:hidden}.mkc{display:flex;align-items:center;gap:6px}.mkc svg{width:16px;height:16px;flex:none}.mkc select{min-width:0}
+.cp-tab{width:100%;table-layout:fixed}.cp-tab th:nth-child(1){width:40px}.cp-tab th:nth-child(11){width:44px}.cp-tab td,.cp-tab th{overflow:hidden}.mkhid{visibility:hidden}.mkc{display:flex;align-items:center;gap:6px}.mkc svg{width:16px;height:16px;flex:none}.mkc select{min-width:0}
 .tk .mk{display:flex;align-items:center;justify-content:center;gap:3px;max-width:128px;margin-top:1px;font:600 10.5px/13px var(--f-body);color:var(--sh-muted);opacity:.85;white-space:nowrap}.tk .mk svg{width:11px;height:11px;flex:none}.tk .mk span{overflow:hidden;text-overflow:ellipsis}
 .cp-tab{width:100%}.cp-tab td,.cp-tab th{padding:5px 6px}.cp-tab .in{width:100%;min-width:0;padding:5px 6px}.cp-tab .miss{outline:2px solid #E0A100;outline-offset:-1px;border-radius:6px;background:color-mix(in srgb,#E0A100 12%,var(--surface))}.cp-tab .nm2{text-align:left;font-weight:600}
 .rf-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}@media(max-width:1150px){.rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.rf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.rf-grid{grid-template-columns:1fr}}.app:has(.rf-grid){max-width:none}.rf-card{position:relative;background:var(--surface-2);border-radius:14px;padding:14px;border-top:5px solid var(--c);cursor:pointer;transition:transform .12s,box-shadow .12s}.rf-card:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.14)}.rf-card.sel{outline:3px solid var(--accent)}
@@ -1019,14 +1019,16 @@ function markSVG(k){
   return '';
 }
 function markCells(p){
-  const k=p.id, cur=MARKS[p.mark]?p.mark:'';
-  return '<td><div class="mkc">'+markSVG(cur)+'<select class="in" id="cp-'+k+'-mark" data-f="pl:'+k+':mark" data-k="pl:'+k+':mark" aria-label="Objeto de '+esc(p.name)+'">'+opts([['','—']].concat(Object.keys(MARKS).map(x=>[x,MARKS[x].g+' '+MARKS[x].l])),cur).replace('<option value="cruz"','<option style="color:#D3392E" value="cruz"')+'</select></div></td>'
-   +'<td><input class="in" id="cp-'+k+'-markTxt" data-f="pl:'+k+':markTxt" data-k="pl:'+k+':markTxt" maxlength="40" value="'+esc(p.markTxt||'')+'" aria-label="Significado del objeto de '+esc(p.name)+'" placeholder="'+(cur?'Significado':'')+'"></td>';
+  const k=p.id, c1=MARKS[p.mark]?p.mark:'', c2=(c1&&MARKS[p.mark2]&&p.mark2!==c1)?p.mark2:'';
+  const sel=(f,cur,skip,blank)=>'<div class="mkc">'+markSVG(cur)+'<select class="in" id="cp-'+k+'-'+f+'" data-f="pl:'+k+':'+f+'" data-k="pl:'+k+':'+f+'" aria-label="Objeto de '+esc(p.name)+'">'+opts([['',blank]].concat(Object.keys(MARKS).filter(x=>x!==skip).map(x=>[x,MARKS[x].g+' '+MARKS[x].l])),cur).replace('<option value="cruz"','<option style="color:#D3392E" value="cruz"')+'</select></div>';
+  const txt=(f,v,on,hid)=>'<input class="in'+(hid?' mkhid':'')+'" id="cp-'+k+'-'+f+'" data-f="pl:'+k+':'+f+'" data-k="pl:'+k+':'+f+'" maxlength="40" value="'+esc(v||'')+'" aria-label="Significado del objeto de '+esc(p.name)+'" placeholder="'+(on?'Significado':'')+'"'+(hid?' tabindex="-1"':'')+'>';
+  return '<td>'+sel('mark',c1,'','—')+(c1?sel('mark2',c2,c1,'+ Añadir otro (máx. 2)'):'')+'</td>'
+   +'<td>'+txt('markTxt',p.markTxt,c1,false)+(c1?'<div style="margin-top:4px">'+txt('markTxt2',p.markTxt2,c2,!c2)+'</div>':'')+'</td>';
 }
 function footBadge(v){const q=flat(v||''); if(!q) return ''; if(/zurd|izq/.test(q)) return '<span class="fb i">Z</span>'; if(/diest|der/.test(q)) return '<span class="fb d">D</span>'; return ''}
 function tokenHTML(p,st){
   let nm=shortOf(p); if(nm.length>12) nm=nm.slice(0,11)+'…';
-  return '<div class="tk" data-pid="'+esc(p.id)+'"'+(st?' style="'+st+'"':'')+'><button class="tk-x" data-act="tk-del" data-id="'+esc(p.id)+'" title="Quitar del campo" aria-label="Quitar a '+esc(p.name)+' del campo">×</button><div class="ph"'+photoStyle(p)+'>'+(p.photo?'':esc(initials(p.name)))+'<span class="num">'+esc(p.number||'–')+'</span>'+footBadge(p.foot)+'</div><div class="nm">'+esc(nm)+'</div>'+(p.age||p.height?'<span class="mt" title="'+(p.age?esc(p.age)+' años':'')+(p.age&&p.height?' · ':'')+(p.height?esc(p.height)+' cm':'')+'">'+(p.age?esc(p.age)+'a':'')+(p.age&&p.height?' · ':'')+(p.height?esc(p.height)+'cm':'')+'</span>':'')+(MARKS[p.mark]?'<div class="mk" title="'+esc(p.markTxt||MARKS[p.mark].t)+'">'+markSVG(p.mark)+((p.markTxt||'').trim()?'<span>'+esc(p.markTxt)+'</span>':'')+'</div>':'')+'</div>';
+  return '<div class="tk" data-pid="'+esc(p.id)+'"'+(st?' style="'+st+'"':'')+'><button class="tk-x" data-act="tk-del" data-id="'+esc(p.id)+'" title="Quitar del campo" aria-label="Quitar a '+esc(p.name)+' del campo">×</button><div class="ph"'+photoStyle(p)+'>'+(p.photo?'':esc(initials(p.name)))+'<span class="num">'+esc(p.number||'–')+'</span>'+footBadge(p.foot)+'</div><div class="nm">'+esc(nm)+'</div>'+(p.age||p.height?'<span class="mt" title="'+(p.age?esc(p.age)+' años':'')+(p.age&&p.height?' · ':'')+(p.height?esc(p.height)+' cm':'')+'">'+(p.age?esc(p.age)+'a':'')+(p.age&&p.height?' · ':'')+(p.height?esc(p.height)+'cm':'')+'</span>':'')+[[p.mark,p.markTxt],[p.mark2,p.markTxt2]].filter(m=>MARKS[m[0]]).map(m=>'<div class="mk" title="'+esc(m[1]||MARKS[m[0]].t)+'">'+markSVG(m[0])+((m[1]||'').trim()?'<span>'+esc(m[1])+'</span>':'')+'</div>').join('')+'</div>';
 }
 function coachHeadHTML(t){
   if(!t.coachPhoto&&!String(t.coachName||'').trim()) return '';
@@ -2261,7 +2263,10 @@ function onField(el){
   else if(p[0]==='pl'){
     const pl=player(p[1]); if(!pl) return; const patch={[p[2]]:v};
     if(p[2]==='name'&&(!pl.short||pl.short===guessShort(pl.name))) patch.short=guessShort(v);
-    if(p[2]==='mark'){const od=MARKS[pl.mark]?MARKS[pl.mark].t:''; if(!pl.markTxt||pl.markTxt===od) patch.markTxt=MARKS[v]?MARKS[v].t:''}
+    if(p[2]==='mark'){const od=MARKS[pl.mark]?MARKS[pl.mark].t:''; if(!pl.markTxt||pl.markTxt===od) patch.markTxt=MARKS[v]?MARKS[v].t:'';
+      if(!v){patch.mark=pl.mark2||'';patch.markTxt=pl.mark2?(pl.markTxt2||''):'';patch.mark2='';patch.markTxt2=''}
+      else if(v===pl.mark2){patch.mark2=pl.mark;patch.markTxt2=pl.markTxt||'';patch.markTxt=pl.markTxt2||MARKS[v].t}}
+    if(p[2]==='mark2'){const od=MARKS[pl.mark2]?MARKS[pl.mark2].t:''; if(!pl.markTxt2||pl.markTxt2===od) patch.markTxt2=MARKS[v]?MARKS[v].t:''; if(!v) patch.markTxt2=''}
     patchPlayer(p[1],patch);
   }
 }
