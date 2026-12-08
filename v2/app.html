@@ -385,7 +385,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .pl-sheet{width:794px;height:1123px;background:var(--sh-paper);color:var(--sh-ink);font-family:var(--f-body);padding:24px 24px;display:flex;flex-direction:column;gap:12px}
 .pl-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid var(--sh-ink);padding-bottom:8px;height:58px;flex:none}
 .pl-head .sh-team{font-size:34px}
-.pl-coach{display:flex;align-items:center;gap:9px;align-self:center;max-width:300px}.pl-coach .ph{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--sh-ink);background-color:#C9D5CC;background-size:cover;background-position:50% 22%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--f-display);color:#37483E}.pl-coach .coach-nm{font:700 15px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;text-align:left}
+.pl-coach{display:flex;align-items:center;gap:9px;align-self:center;max-width:300px}.pl-coach .pl-cl{font:600 13px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--sh-muted)}.pl-coach .ph{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--sh-ink);background-color:#C9D5CC;background-size:cover;background-position:50% 22%;background-repeat:no-repeat;display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--f-display);color:#37483E}.pl-coach .coach-nm{font:700 15px/1.1 var(--f-display);text-transform:uppercase;letter-spacing:.04em;text-align:left}
 .pl-head .pl-sub{font:600 14px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--sh-muted)}
 .pl-bench{display:flex;align-items:center;gap:10px;border:1.5px dashed var(--sh-ink);border-radius:4px;padding:6px 10px;margin-top:auto;min-height:118px}
 .tk .fb{position:absolute;right:-10px;bottom:-5px;width:28px;height:28px;border-radius:50%;color:#fff;border:1.5px solid #fff;font:700 15.5px/25px var(--f-display);text-align:center}.tk .fb.d{background:#D32F2F}.tk .fb.i{background:#1565C0}
@@ -1030,7 +1030,7 @@ function tokenHTML(p,st){
 }
 function coachHeadHTML(t){
   if(!t.coachPhoto&&!String(t.coachName||'').trim()) return '';
-  return '<div class="pl-coach"><div class="ph"'+(t.coachPhoto?' style="background-image:url(\'/_blob/'+esc(t.coachPhoto)+'\')"':'')+'>'+(t.coachPhoto?'':'DT')+'</div><div class="coach-nm">'+esc(String(t.coachName||'').trim()||'Entrenador')+'</div></div>';
+  return '<div class="pl-coach"><div class="pl-cl">Entrenador</div><div class="ph"'+(t.coachPhoto?' style="background-image:url(\'/_blob/'+esc(t.coachPhoto)+'\')"':'')+'>'+(t.coachPhoto?'':'DT')+'</div><div class="coach-nm">'+esc(String(t.coachName||'').trim()||'Entrenador')+'</div></div>';
 }
 function coachHTML(t){
   if(!t.coachPhoto&&!String(t.coachName||'').trim()) return '';
