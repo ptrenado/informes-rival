@@ -466,7 +466,7 @@ textarea.in{min-height:110px;resize:vertical}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .jg-rte .jc-r{color:#FF8A7D}:root:not([data-theme="light"]) .jg-rte .jc-g{color:#5ED39A}:root:not([data-theme="light"]) .jg-rte .jc-b{color:#8FA8FF}}
 :root[data-theme="dark"] .jg-rte .jc-r{color:#FF8A7D}:root[data-theme="dark"] .jg-rte .jc-g{color:#5ED39A}:root[data-theme="dark"] .jg-rte .jc-b{color:#8FA8FF}
 #jg-bar{position:fixed;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.28)}#jg-bar[hidden]{display:none}
-#jg-bar button{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:700 14px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;padding:0}#jg-bar button:hover{background:var(--surface-2)}#jg-bar i{display:block;width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(0,0,0,.25)}#jg-bar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}@media(max-width:760px){.jg-grid{grid-template-columns:1fr}}
+#jg-bar button{width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--ink);font:700 14px/1 var(--f-body);cursor:pointer;display:grid;place-items:center;padding:0}#jg-bar button:hover{background:var(--surface-2)}#jg-bar i{display:block;width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(0,0,0,.25)}#jg-bar button.on{background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--accent)}#jg-bar .sep{width:1px;height:18px;background:var(--line);margin:0 3px}@media(max-width:760px){.jg-grid{grid-template-columns:1fr}}
 .st-note{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5}.st-h3{font:700 15px/1.2 var(--f-display);text-transform:uppercase;letter-spacing:.08em;margin:18px 0 8px}
 .st-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 table.st{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}table.st th,table.st td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap;vertical-align:middle}
@@ -2977,7 +2977,11 @@ function jgSave(el){
   const o=Object.assign({},CVO()); o[q[0]]=Object.assign({},o[q[0]]||{},{[q[1]]:nv}); ligaSet('cv',o); if(S.tab==='informe') rpPreviewKick(1500);
 }
 (function(){
-  let bar=null;
+  let bar=null, curEd=null;
+  const colKey=()=>{let v=''; try{v=document.queryCommandValue('foreColor')||''}catch(e){} return jgColorKey({getAttribute:()=>v,style:{color:v}})};
+  const st=()=>{ if(!bar) return; const q=c=>{try{return document.queryCommandState(c)}catch(e){return false}}, ck=colKey();
+    bar.querySelector('[data-jg=u]').classList.toggle('on',q('underline')); bar.querySelector('[data-jg=b]').classList.toggle('on',q('bold'));
+    [['r','r'],['g','g'],['a','b']].forEach(x=>bar.querySelector('[data-jg='+x[0]+']').classList.toggle('on',ck===x[1])) };
   const mk=()=>{ if(bar) return bar; bar=document.createElement('div'); bar.id='jg-bar'; bar.hidden=true; bar.setAttribute('role','toolbar'); bar.setAttribute('aria-label','Formato del texto');
     bar.innerHTML='<button type="button" data-jg="u" title="Subrayado" aria-label="Subrayado"><u>S</u></button><button type="button" data-jg="b" title="Negrita" aria-label="Negrita"><b>N</b></button><span class="sep"></span>'
       +'<button type="button" data-jg="r" title="Rojo" aria-label="Rojo"><i style="background:#D92D20"></i></button><button type="button" data-jg="g" title="Verde" aria-label="Verde"><i style="background:#1E8E4E"></i></button><button type="button" data-jg="a" title="Azul" aria-label="Azul"><i style="background:#2F5BFF"></i></button><span class="sep"></span>'
@@ -2986,13 +2990,14 @@ function jgSave(el){
     bar.addEventListener('click',e=>{const b=e.target.closest('[data-jg]'); if(!b) return; const k=b.dataset.jg;
       if(k==='u') document.execCommand('underline'); else if(k==='b') document.execCommand('bold');
       else if(k==='x') document.execCommand('removeFormat');
-      else document.execCommand('foreColor',false,JG_HEX[k==='a'?'b':k]); });
+      else{const kk=k==='a'?'b':k; if(colKey()===kk&&curEd) document.execCommand('foreColor',false,getComputedStyle(curEd).color); else document.execCommand('foreColor',false,JG_HEX[kk])}
+      st(); });
     document.body.appendChild(bar); return bar; };
   const upd=()=>{
     const sel=window.getSelection&&window.getSelection(); let ed=null;
     if(sel&&sel.rangeCount&&!sel.isCollapsed){const n=sel.anchorNode, f=sel.focusNode, a=n&&(n.nodeType===1?n:n.parentElement), b=f&&(f.nodeType===1?f:f.parentElement); const ea=a&&a.closest&&a.closest('.jg-rte[contenteditable="true"]'), eb=b&&b.closest&&b.closest('.jg-rte[contenteditable="true"]'); if(ea&&ea===eb) ed=ea}
-    if(!ed){ if(bar) bar.hidden=true; return }
-    const bb=mk(); bb.hidden=false; const r=sel.getRangeAt(0).getBoundingClientRect(), w=bb.offsetWidth||190, h=bb.offsetHeight||36;
+    if(!ed){ curEd=null; if(bar) bar.hidden=true; return }
+    curEd=ed; const bb=mk(); bb.hidden=false; st(); const r=sel.getRangeAt(0).getBoundingClientRect(), w=bb.offsetWidth||190, h=bb.offsetHeight||36;
     let top=r.top-h-8; if(top<6) top=r.bottom+8; let left=r.left+r.width/2-w/2; left=Math.max(6,Math.min(left,window.innerWidth-w-6));
     bb.style.top=top+'px'; bb.style.left=left+'px';
   };
