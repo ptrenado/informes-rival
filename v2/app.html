@@ -387,9 +387,9 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .mp-cr .crest{width:46px;height:46px;margin:0;flex:none}
 .mp-mid{text-align:center}.mp-sc{font:800 32px/1 var(--f-display);background:var(--ink);color:var(--bg);padding:4px 16px;border-radius:8px;letter-spacing:.04em;display:inline-block}.mp-sc i{font-style:normal;opacity:.6;margin:0 6px}.mp-sub{font:600 11.5px/1.2 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}.mp-ref{font:600 11px/1.2 var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:2px}.mp-ref b{color:var(--ink)}
 .mp-grid{display:grid;grid-template-columns:.6fr 1.25fr 1fr 1.7fr 1.3fr .75fr .75fr;gap:8px 10px;padding:10px 14px 12px}.mp-grid .fld{margin:0;min-width:0}.mp-grid .fld>span{font-size:11px;white-space:nowrap}.mp-grid .in{padding:7px 8px;font-size:13.5px}.mp-cal{grid-column:1/-1}@media(max-width:1250px){.mp-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:760px){.mp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pc-split{display:grid;grid-template-columns:minmax(0,1fr) 782px;gap:14px;align-items:start}.pc-l,.pc-r{min-width:0}.pc-r{display:grid;gap:14px}.pc-r .panel{margin-bottom:0}.pc-l .fit{margin:0}.pc-l .hint{font-size:12px}
+.pc-split{display:grid;grid-template-columns:minmax(0,1fr) 820px;gap:12px;align-items:start}.pc-l,.pc-r{min-width:0}.pc-r{display:grid;gap:14px}.pc-r .panel{margin-bottom:0}.pc-l .fit{margin:0}.pc-l .hint{font-size:12px}
 .pc-r .cp-tab{table-layout:fixed;width:100%}.pc-r .cp-tab th,.pc-r .cp-tab td{padding:3px 3px;font-size:11.5px}.pc-r .cp-tab .in{padding:3px 3px;font-size:12px}.pc-r .cp-tab th{font-size:10.5px;line-height:1.1}
-.pc-r .cp-tab th{font-size:9px!important;letter-spacing:0;white-space:normal;overflow:visible;text-align:left}.pc-r .cp-tab th:nth-child(1){width:26px}.pc-r .cp-tab th:nth-child(2){width:160px}.pc-r .cp-tab th:nth-child(3){width:59px}.pc-r .cp-tab th:nth-child(4){width:122px}.pc-r .cp-tab th:nth-child(5){width:62px}.pc-r .cp-tab th:nth-child(6){width:38px}.pc-r .cp-tab th:nth-child(7){width:34px}.pc-r .cp-tab th:nth-child(8){width:40px}.pc-r .cp-tab th:nth-child(9){width:84px}.pc-r .cp-tab th:nth-child(11){width:28px}
+.pc-r .cp-tab th{font-size:9px!important;letter-spacing:0;white-space:normal;overflow:visible;text-align:left}.pc-r .cp-tab th:nth-child(1){width:26px}.pc-r .cp-tab th:nth-child(7){width:36px}.pc-r .cp-tab th:nth-child(8){width:44px}.pc-r .cp-tab th:nth-child(9){width:88px}.pc-r .cp-tab th:nth-child(11){width:28px}
 .pc-r .cp-tab td:nth-child(4) select,.pc-r .cp-tab td:nth-child(5) select,.pc-r .cp-tab td:nth-child(6) select{appearance:none;-webkit-appearance:none;background-image:none;padding:3px 4px;text-align:center}
 .pc-r .cp-tab select.in{text-overflow:ellipsis}.pc-r .cp-tab .btn.icon{padding:2px 4px;min-width:0}
 @media(max-width:1350px){.pc-split{grid-template-columns:minmax(0,1fr)}.pc-l .fit{margin:0 auto}}
@@ -1211,7 +1211,7 @@ function viewCampo(){
   if(!teamPlayers().length) return '<div class="empty"><h2>No hay jugadores todavía</h2><p>Los jugadores de '+esc(t.name)+' se cargan solos desde las actas de la FFCV en cuanto haya alguna de este equipo.</p></div>'+bajasHTML();
   const dis=S.downloads?'':' disabled title="Esta vista no permite guardar archivos"';
   let h='<div class="pc-split"><div class="pc-l"><div class="sheet-tools" style="margin-top:0"><h2>Plantilla de '+esc(t.name)+' sobre el campo</h2><div class="btns"><button class="btn" data-act="reset-campo">Recolocar por posición</button><button class="btn" data-act="exp-campo-png"'+dis+'>Guardar imagen</button><button class="btn primary" data-act="exp-campo-pdf"'+dis+'>Guardar PDF</button></div></div>';
-  h+='<div class="sheetwrap" id="sheetwrap"><div class="fit" id="fit"><div class="scaler" id="scaler" data-w="794" data-h="1123" data-max="1.3" style="width:794px;height:1123px">'+campoSheet(t)+'</div></div></div>';
+  h+='<div class="sheetwrap" id="sheetwrap"><div class="fit" id="fit"><div class="scaler" id="scaler" data-w="794" data-h="1123" data-max="1.4" style="width:794px;height:1123px">'+campoSheet(t)+'</div></div></div>';
   h+='<p class="hint" style="margin-bottom:18px">Cada jugador se coloca solo según su posición en las actas (dato de la pestaña Estadísticas). Puedes arrastrar a cualquiera para afinar su sitio (doble clic sobre él lo devuelve a su posición). Los que no tienen posición aparecen abajo; su posición sale de las actas; si falta, no aparece en ellas. «Recolocar por posición» deja a todos en su sitio automático.</p></div>';
   h+='<div class="pc-r">'+completarPanel(t)+coachPanel(t)+bajasHTML()+'</div></div>';
   try{const cd=ffCodOf(t); if(cd&&S.loaded.actas&&S.loaded.ffcv){const st0=statsFor(cd); if(st0&&st0.players) h+=photosHTML(st0,cd)}}catch(e){console.error(e)}
@@ -1741,7 +1741,7 @@ function render(){
   else if(S.view==='pizarra') v.innerHTML='';
   else if(!allLoaded()) v.innerHTML='<div class="empty">Cargando datos…</div>';
   else v.innerHTML=S.tab==='pizarra'?'':S.tab==='golesL'?viewLevGoles():S.tab==='clasL'?viewLevClas():S.tab==='plantilla'?viewPlantilla():S.tab==='fichas'?viewFichas():S.tab==='campo'&&S.fmt==='2'?viewCampo():S.tab==='stats'?viewStats():S.tab==='juego'&&S.fmt==='2'?viewJuego():S.tab==='alin'&&S.fmt==='2'?viewAlin():S.tab==='informe'&&S.fmt==='2'?viewInforme():viewPartido();
-  try{sectionIndex()}catch(e){console.error(e)} try{applyMarks($('#view'))}catch(e){} fitSheet(); fitCvPv(); restoreFocus(f); window.scrollTo(sx,sy); requestAnimationFrame(()=>window.scrollTo(sx,sy));
+  try{fitCompletar()}catch(e){console.error(e)} try{sectionIndex()}catch(e){console.error(e)} try{applyMarks($('#view'))}catch(e){} fitSheet(); fitCvPv(); restoreFocus(f); window.scrollTo(sx,sy); requestAnimationFrame(()=>window.scrollTo(sx,sy));
   if(S.focusId){const el=document.getElementById(S.focusId);S.focusId=null;if(el)el.focus()}
   try{pzSync()}catch(e){}
   try{cvPost()}catch(e){}
@@ -1749,6 +1749,19 @@ function render(){
 }
 const IDX_EM=[[/resumen/,'📊','#2540D9'],[/marcador/,'📈','#1E7A4C'],[/sancionad|apercib/,'🚫','#B8352A'],[/utilizad|xi/,'⭐','#C9A227'],[/jornada a jornada/,'📋','#0E8C9A'],[/tarjeta|expulsi/,'🟨','#D9541E'],[/cambio/,'🔄','#7B4FD6'],[/tramo|cuando|cuándo/,'⏱️','#0E8C9A'],[/goleador|goles a favor|todos los goles/,'⚽','#C2410C'],[/casa y fuera/,'🏟️','#1E7A4C'],[/comparaci/,'⚖️','#7B4FD6'],[/partido a partido/,'🗓️','#2540D9'],[/portero|encaja|en contra/,'🧤','#0E8C9A'],[/clave|quien|quién/,'🔑','#C2185B'],[/c[oó]mo/,'🎯','#D9541E'],[/zona|mapa/,'🗺️','#1E7A4C'],[/abp|bal[oó]n parado/,'🚩','#7B4FD6'],[/carril/,'↔️','#0E8C9A'],[/penalt/,'🎯','#B8352A'],[/autogol/,'🙈','#6B7280'],[/origen/,'🧭','#2540D9'],[/franja/,'⏱️','#0E8C9A']];
 const IDX_COLS=['#2540D9','#1E7A4C','#D9541E','#7B4FD6','#0E8C9A','#C2185B','#C9A227','#B8352A'];
+function fitCompletar(){
+  const tb=document.querySelector('.pc-r .cp-tab'); if(!tb) return;
+  const cv=document.createElement('canvas').getContext('2d'); const ths=tb.querySelectorAll('thead th'); const rows=[].slice.call(tb.querySelectorAll('tbody tr'));
+  const meas=(el,tx)=>{const cs=getComputedStyle(el); cv.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily; return cv.measureText(tx).width};
+  const W={}; let total=0;
+  [2,3,4,5,6].forEach(c=>{let mx=0; rows.forEach(r=>{const td=r.children[c-1]; if(!td) return; const el=td.querySelector('input,select'); if(!el) return; const tx=el.tagName==='SELECT'?(el.selectedOptions[0]?el.selectedOptions[0].textContent:''):el.value; mx=Math.max(mx,meas(el,tx))}); const arrow=c===2||c===3?0:0; W[c]=Math.ceil(mx+(c===2||c===3?22:20)+(c===6?0:0))});
+  W[6]=Math.max(W[6],36); W[5]=Math.max(W[5],54);
+  [2,3,4,5,6].forEach(c=>{ths[c-1].style.width=W[c]+'px'});
+  const fixed=26+36+44+88+28; const sig=124; const tot=fixed+sig+[2,3,4,5,6].reduce((a,c)=>a+W[c],0);
+  tb.style.width=tot+'px'; tb.style.tableLayout='fixed'; ths[9].style.width=sig+'px';
+  const sp=tb.closest('.pc-split'), pn=tb.closest('.panel'), wr=tb.parentElement;
+  if(sp&&pn){sp.style.gridTemplateColumns='minmax(0,1fr) 1100px'; const extra=pn.offsetWidth-wr.clientWidth; sp.style.gridTemplateColumns='minmax(0,1fr) '+(tot+extra+2)+'px'}
+}
 function sectionIndex(){
   const v=document.getElementById('view'); if(!v) return;
   const old=v.querySelector('.idxrow'); if(old) old.remove();
