@@ -370,8 +370,8 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
  .cl-wrap.jv{pointer-events:none;max-width:min(1840px,98vw)}
  .cl-wrap.jv .cl-head,.cl-wrap.jv .cl-body{pointer-events:auto}
  .calv .top{border-bottom:0}
- .cl-wrap.jv .cl-head{width:min(760px,60vw);margin:0 auto clamp(6px,1vh,12px);padding:clamp(3px,.6vh,8px) 16px;border-radius:999px;box-shadow:0 6px 18px rgba(14,116,144,.35)}
- .cl-wrap.jv .cl-title{flex-direction:row;gap:4px 14px}.cl-wrap.jv .cl-title h2{font-size:clamp(24px,4.4vh,40px)}.cl-wrap.jv .cl-title span{font-size:clamp(13px,2vh,18px)}
+ .cl-wrap.jv .cl-head{width:min(880px,64vw);margin:0 auto clamp(6px,1vh,12px);padding:clamp(3px,.6vh,8px) 16px;border-radius:999px;box-shadow:0 6px 18px rgba(14,116,144,.35)}
+ .cl-wrap.jv .cl-title{flex-direction:row;gap:4px 14px}.cl-wrap.jv .cl-title h2{font-size:clamp(22px,4vh,38px)}.cl-wrap.jv .cl-title span{font-size:clamp(13px,2vh,18px)}
  .cl-body .cl-day{font-size:clamp(15px,2.6vh,24px);letter-spacing:.1em;margin:2px 6px 3px;color:var(--ink)}.cl-body .cl-day b{font-weight:800}.cl-body .cl-day i{font-size:clamp(12px,1.8vh,16px)}
  .cl-body .cl-day::after{height:3px}
  .cl-body .cl-grid .cl-row{grid-template-columns:minmax(0,1.08fr) minmax(0,.86fr) minmax(0,1.08fr);grid-template-rows:minmax(auto,1fr);padding:clamp(3px,.8vh,10px) clamp(8px,.9vw,14px);gap:0 clamp(4px,.6vw,10px)}
@@ -386,8 +386,15 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
  .cl-body .cl-grid .fd{width:clamp(12px,calc(var(--rh)*.125px),18px);height:clamp(12px,calc(var(--rh)*.125px),18px);font-size:clamp(7px,calc(var(--rh)*.065px),10px)}
  .cl-body .cl-grid .cl-sc{font-size:clamp(8px,calc(var(--rh)*.07px),10.5px)}
  .cl-cr{transform-origin:center}
- .cl-wrap.jv .cl-title{flex-wrap:nowrap;align-items:center}.cl-wrap.jv .cl-title .cl-now,.cl-wrap.jv .cl-title .cl-cur{margin:0;font-size:clamp(10px,1.5vh,13px);white-space:nowrap}
+ .cl-wrap.jv .cl-title{flex-wrap:nowrap;align-items:center;white-space:nowrap}.cl-wrap.jv .cl-title h2,.cl-wrap.jv .cl-title span{white-space:nowrap}.cl-wrap.jv .cl-title .cl-now,.cl-wrap.jv .cl-title .cl-cur{margin:0;font-size:clamp(10px,1.5vh,13px);white-space:nowrap}
  .cl-wrap.jv .cl-head{padding:clamp(2px,.5vh,6px) 14px}
+}
+
+/* ---- v4: sancionados 2 por fila a todo el ancho del equipo ---- */
+@media(min-width:901px){
+ .cl-body .cl-grid .cl-t>.cl-sn{order:5;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:clamp(1px,.4vh,4px);width:100%}
+ .cl-body .cl-grid .cl-t.l>.cl-sn{justify-content:flex-end}.cl-body .cl-grid .cl-t.v>.cl-sn{justify-content:flex-start}
+ .cl-body .cl-grid .cl-t>.cl-sn .cl-sc{flex:0 0 calc(50% - 2px);justify-content:center;max-width:calc(50% - 2px);box-sizing:border-box;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 }
 /* ---- ajuste a pantalla (jornada) + portada v2 ---- */
 @media(min-width:901px){
@@ -4235,6 +4242,7 @@ function sancOf(cod){
   return SNC.m[cod]=r;
 }
 const campoOf=cod=>{const c=FFmap('campos')[cod]||(estOf(cod)||{}).n||''; return String(c).replace(/\sF-?11\b/,'').replace(/\s+/g,' ').trim()};
+const clName=cod=>{ let n=String(FFNAME(cod)||''); n=n.replace(/^C\.D\. Español de San Vicente$/i,'C.D. Español de SV').replace(/^Crevillente Deportivo$/i,'Crevillente Dep.').replace(/^Athletic Club Torrellano$/i,'A.C. Torrellano'); return n.replace(/^(S\.C\. Torrevieja C\.F\.)\s*'?A'?$/i,'$1') };
 const clCrest=cod=>{const u=crestOf(cod); return u?'<img class="cl-cr" src="'+esc(u)+'" alt="">':'<span class="cl-cr ph">'+esc(FFNAME(cod).replace(/^(C\.D\.|U\.D\.|C\.F\.|S\.C\.|At\.|Athletic Club)\s*/,'').charAt(0))+'</span>'};
 const clForm=f=>{const L=f.slice(-5); let h=''; for(let i=0;i<5;i++){const r=L[i-(5-L.length)]; h+=r&&i>=5-L.length?'<i class="fd '+r.toLowerCase()+'">'+r+'</i>':'<i class="fd n"></i>'} return '<span class="cl-form" title="Últimos 5 partidos (el más reciente, a la derecha)">'+h+'</span>'};
 const shortN=n=>{n=String(n||'').trim().replace(/\s+/g,' '); const p=n.split(' '); return p.length>1?p[0].charAt(0)+'. '+p.slice(1).join(' '):n};
@@ -4242,9 +4250,9 @@ function clSide(cod,j,al,showSanc,tb){
   const t=tb.T[cod]||{pj:0,pts:0,f:[]}, p=tb.pos[cod], sn=showSanc?sancOf(cod):[];
   const chip=x=>'<span class="cl-sc"><i class="cd '+(x.y?'y':'r')+'"></i>'+(x.d?esc(x.d)+' · ':'')+esc(shortN(x.n))+'</span>';
   const sh=sn.map(chip).join('');
-  return '<div class="cl-t '+al+(cod===LEV_COD?' lev':'')+'" role="button" tabindex="0" data-act="cal-team" data-cod="'+cod+'">'+clCrest(cod)+'<div class="cl-tx"><b class="cl-nb">'+esc(FFNAME(cod))+'</b>'
-   +'<div class="cl-st">'+(p?'<span class="cl-pos">'+p+'º</span><span class="cl-pts">'+t.pts+' pts</span>':'<span class="cl-pts">Sin partidos</span>')+clForm(t.f)+'</div>'
-   +(sh?'<div class="cl-sn">'+sh+'</div>':'')+'</div></div>';
+  return '<div class="cl-t '+al+(cod===LEV_COD?' lev':'')+'" role="button" tabindex="0" data-act="cal-team" data-cod="'+cod+'">'+clCrest(cod)+'<div class="cl-tx"><b class="cl-nb">'+esc(clName(cod))+'</b>'
+   +'<div class="cl-st">'+(p?'<span class="cl-pos">'+p+'º</span><span class="cl-pts">'+t.pts+' pts</span>':'<span class="cl-pts">Sin partidos</span>')+clForm(t.f)+'</div></div>'
+   +(sh?'<div class="cl-sn">'+sh+'</div>':'')+'</div>';
 }
 const refOf=m=>{ if(m.a){const r=(m.a.a||[]).find(x=>/:P$/.test(String(x))); if(r) return String(r).split(':')[0]} return m.ref||'' };
 function clMatch(m,tb,showSanc){
@@ -4313,7 +4321,7 @@ function viewCalTeam(cod){
     else res='<span class="cl-hh">'+esc(m.h||'--:--')+'</span>';
     const camp=campoOf(m.L), rc=refOf(m), rf=rc?niceName(FFREF(rc)):'';
     return '<div class="cl-tr '+cls+(m===nx?' nx':'')+'"><span class="cl-j">J'+m.j+'</span><span class="cl-d">'+dt.ws+' '+dt.d+' '+dt.ms+(a?'':'')+'</span><span class="cl-ha '+(home?'h':'a')+'">'+(home?'CASA':'FUERA')+'</span>'
-     +'<span class="cl-o" role="button" tabindex="0" data-act="cal-team" data-cod="'+opp+'">'+clCrest(opp)+'<b>'+esc(FFNAME(opp))+'</b></span><span class="cl-res">'+res+'</span>'
+     +'<span class="cl-o" role="button" tabindex="0" data-act="cal-team" data-cod="'+opp+'">'+clCrest(opp)+'<b>'+esc(clName(opp))+'</b></span><span class="cl-res">'+res+'</span>'
      +'<span class="cl-c"><span class="cl-cp" title="'+esc(camp)+'">'+(camp?'🏟️ '+esc(camp):'')+'</span><span class="cl-ref">'+WHISTLE+(rf?'<b>'+esc(rf)+'</b>':'Árbitro por designar')+'</span>'+(m===nx?'<em>PRÓXIMO</em>':'')+'</span>'+det+'</div>' }).join('')+'</div></div>';
   return h;
 }
