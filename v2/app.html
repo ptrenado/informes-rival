@@ -427,6 +427,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .tm-i .bd{font:800 10px var(--f-display);font-style:normal;letter-spacing:.1em;border-radius:999px;padding:2px 8px;align-self:flex-start;color:#fff;background:#64748B}
 .tm-r.g .bd{background:#16A34A}.tm-r.e .bd{background:#D99A06}.tm-r.p .bd{background:#DC2626}.tm-r.nx .bd{background:#1D4ED8}
 .tm-i .rf{display:flex;align-items:center;gap:5px;color:var(--ink)}.tm-i .rf b{font-weight:700}
+.tm-rj .cd{flex:none;min-width:9px}.tm-g{white-space:nowrap}.tm-rj{white-space:nowrap;max-width:100%;font-size:clamp(9px,.66vw,11px);padding:2px 6px;gap:3px;overflow:hidden;letter-spacing:-.01em}.tm-rj small{margin-left:auto;padding-left:3px}
 @media(max-width:1100px){.tm-cols{grid-template-columns:1fr}}
 @media(max-width:700px){.tm-r{grid-template-columns:64px minmax(0,1fr)}.tm-i{grid-column:1/-1;border-left:0;border-top:1px dashed rgba(120,120,120,.35);flex-direction:row;flex-wrap:wrap;gap:4px 12px}.tm-head{padding:12px}}
 /* ---- ajuste a pantalla (jornada) + portada v2 ---- */
@@ -4360,7 +4361,7 @@ function viewCalTeam(cod){
     const ev=tmEv(a), camp=campoOf(m.L), rc=refOf(m), rf=rc?niceName(FFREF(rc)):'';
     const chips=k=>ev[k].map(e=>e.k==='g'
       ? '<span class="tm-g'+(k===me?' mg':'')+'"><i>⚽</i><b>'+e.t+'</b> '+esc(e.name)+(e.pen?' (p)':'')+(e.og?' (p.p.)':'')+' <small>'+e.min+"'</small></span>"
-      : '<span class="tm-rj"><i class="cd r"></i>'+esc(e.name)+(e.dbl?' (doble amarilla)':'')+' <small>'+e.min+"'</small></span>").join('');
+      : '<span class="tm-rj"><i class="cd r"></i>'+esc(e.name)+(e.dbl?' (2ª amarilla)':'')+' <small>'+e.min+"'</small></span>").join('');
     const side=(c,al)=>'<div class="tm-s '+al+(c===cod?' me':'')+'"'+(c!==cod?' role="button" tabindex="0" data-act="cal-team" data-cod="'+c+'"':'')+'>'+clCrest(c)+'<b>'+esc(clName(c))+'</b></div>';
     const score=a?'<div class="tm-sc"><b class="'+(me===0?'me':'')+'">'+a.gl+'</b><i>–</i><b class="'+(me===1?'me':'')+'">'+a.gv+'</b></div>':'<div class="tm-sc pend"><b>'+esc(m.h||'--:--')+'</b></div>';
     const e0=chips(0), e1=chips(1);
