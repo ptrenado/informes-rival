@@ -324,7 +324,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 
 /* portada única: 4 tarjetas arriba y 3 abajo */
-.cv5.cv7{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,1fr);min-height:min(68vh,720px);align-items:stretch;gap:clamp(10px,2.2vh,24px) clamp(10px,1.6vw,22px);padding-bottom:clamp(8px,2vh,24px)}
+.cv5.cv7{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,1fr);min-height:min(80vh,880px);align-items:stretch;gap:clamp(10px,2.2vh,24px) clamp(10px,1.6vw,22px);padding-bottom:clamp(8px,2vh,24px)}
 .cv7 .big{grid-column:span 3}.cv7 .big:nth-child(n+5){grid-column:span 4}
 .cv7 .big{padding:clamp(12px,3.2vh,34px) 12px;gap:clamp(6px,1.2vh,12px)}.cv7 .big .ic{font-size:clamp(34px,8vh,78px)}.cv7 .big .ic svg,.cv7 .big .ic .rf{height:clamp(44px,10vh,92px);width:auto}.cv7 .big .ic .rf{width:clamp(44px,10vh,92px)}
 .cv7 .big b{font-size:clamp(15px,min(1.55vw,4vh),34px)}
@@ -333,6 +333,37 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .cl-c em{align-self:flex-start;margin:2px 0 0}.cl-gl>i.cd{width:11px;height:15px;margin:0 3px;border-radius:2px}
 .cv5 .soon-b.prb{background:#F59E0B;color:#1c1300;border-color:#F59E0B}
+
+/* ---- ajuste a pantalla (jornada) + portada v2 ---- */
+@media(min-width:901px){
+ .cl-wrap.jv{display:flex;flex-direction:column;max-width:min(1840px,98vw);padding:0;--rh:90}
+ .cl-wrap.jv .cl-head{flex:none}
+ .cl-body{flex:1;display:flex;flex-direction:column;min-height:0;gap:clamp(3px,.6vh,8px)}
+ .cl-body .cl-day{flex:none;margin:2px 4px 0}
+ .cl-body .cl-row{flex:1 1 0;min-height:0;margin:0;align-items:center;grid-template-columns:minmax(0,1fr) calc(var(--rh)*1.9px) minmax(0,1fr) minmax(190px,.5fr);padding:2px 18px}
+ .cl-body .cl-t{gap:0 calc(var(--rh)*.14px)}
+ .cl-body .cl-cr{width:clamp(30px,calc(var(--rh)*.66px),80px);height:clamp(30px,calc(var(--rh)*.66px),80px)}
+ .cl-body .cl-nb{font-size:clamp(14px,calc(var(--rh)*.27px),28px);line-height:1.08}
+ .cl-body .cl-tx{gap:clamp(1px,calc(var(--rh)*.04px),5px)}
+ .cl-body .cl-st{gap:calc(var(--rh)*.08px);flex-wrap:nowrap}
+ .cl-body .cl-t.l .cl-st{flex-direction:row-reverse;justify-content:flex-start}
+ .cl-body .cl-pos{min-width:2.6em;text-align:center;font-size:clamp(11px,calc(var(--rh)*.17px),16px);padding:1px 6px}
+ .cl-body .cl-pts{min-width:4.2em;text-align:center;font-size:clamp(11px,calc(var(--rh)*.16px),15px)}
+ .cl-body .cl-form{gap:calc(var(--rh)*.03px);min-width:calc(5*(var(--rh)*.25px + 3px))}
+ .cl-body .fd{width:clamp(15px,calc(var(--rh)*.25px),26px);height:clamp(15px,calc(var(--rh)*.25px),26px);font-size:clamp(9px,calc(var(--rh)*.13px),13px)}
+ .cl-body .cl-sn{gap:2px 4px}.cl-body .cl-sc{font-size:clamp(9px,calc(var(--rh)*.12px),12px);padding:0 6px;gap:3px}
+ .cl-body .cl-mid small{font-size:clamp(10px,calc(var(--rh)*.14px),14px)}
+ .cl-body .cl-hr,.cl-body .cl-sc2{font-size:clamp(20px,calc(var(--rh)*.45px),46px)}
+ .cl-body .cl-if{font-size:clamp(11px,calc(var(--rh)*.15px),15px)}.cl-body .cl-if .cl-cp,.cl-body .cl-if .cl-ref{font-size:inherit}
+}
+@media(min-width:901px){
+ .cv7 .big{justify-content:flex-start;padding:clamp(12px,2.6vh,30px) 10px clamp(8px,1.6vh,16px);gap:clamp(4px,1vh,12px);container-type:inline-size}
+ .cv7 .big .ic{margin-top:auto}
+ .cv7 .big .ic svg,.cv7 .big .ic .rf{height:clamp(56px,16vh,150px)}.cv7 .big .ic .rf{width:clamp(56px,16vh,150px)}.cv7 .big .ic{font-size:clamp(44px,11vh,100px)}
+ .cv7 .big b{font-size:clamp(20px,min(2.4vw,5.6vh),52px);margin-bottom:auto}
+ .cv7 .big small.chips{flex-wrap:nowrap;gap:4px;margin-top:0;max-width:100%}
+ .cv7 .big small.chips i{font-size:clamp(8px,3cqw,13px);padding:3px clamp(5px,2cqw,10px);white-space:nowrap}
+}
 .pr-badge{display:inline-block;font:700 12px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#F59E0B;color:#1c1300;margin-left:12px;vertical-align:middle}
 .pr-note{background:#FFF4D6;border:1px solid #F2C14E;color:#4a3500;border-radius:8px;padding:10px 14px;margin-bottom:14px;font:500 14px/1.4 var(--f-body)}
 .cvx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:18px;align-items:start}
@@ -4155,10 +4186,10 @@ const shortN=n=>{n=String(n||'').trim().replace(/\s+/g,' '); const p=n.split(' '
 function clSide(cod,j,al,showSanc,tb){
   const t=tb.T[cod]||{pj:0,pts:0,f:[]}, p=tb.pos[cod], sn=showSanc?sancOf(cod):[];
   const chip=x=>'<span class="cl-sc"><i class="cd '+(x.y?'y':'r')+'"></i>'+(x.d?esc(x.d)+' · ':'')+esc(shortN(x.n))+'</span>';
-  const lim=window.innerWidth>=1450?2:1; const sh=sn.slice(0,lim).map(chip).join('')+(sn.length>lim?'<span class="cl-sc more" title="'+esc(sn.map(x=>(x.d?x.d+' · ':'')+x.n).join(', '))+'">+'+(sn.length-lim)+'</span>':'');
+  const sh=sn.map(chip).join('');
   return '<div class="cl-t '+al+(cod===LEV_COD?' lev':'')+'" role="button" tabindex="0" data-act="cal-team" data-cod="'+cod+'">'+clCrest(cod)+'<div class="cl-tx"><b class="cl-nb">'+esc(FFNAME(cod))+'</b>'
-   +'<div class="cl-st">'+(p?'<span class="cl-pos">'+p+'º</span><span class="cl-pts">'+t.pts+' pts</span>':'<span class="cl-pts">Sin partidos</span>')+clForm(t.f)
-   +(showSanc?(sn.length?sh:'<span class="cl-ok" title="Sin sancionados">✔ Sin sanc.</span>'):'')+'</div></div></div>';
+   +'<div class="cl-st">'+(p?'<span class="cl-pos">'+p+'º</span><span class="cl-pts">'+t.pts+' pts</span>':'<span class="cl-pts">Sin partidos</span>')+clForm(t.f)+'</div>'
+   +(sh?'<div class="cl-sn">'+sh+'</div>':'')+'</div></div>';
 }
 const refOf=m=>{ if(m.a){const r=(m.a.a||[]).find(x=>/:P$/.test(String(x))); if(r) return String(r).split(':')[0]} return m.ref||'' };
 function clMatch(m,tb,showSanc){
@@ -4179,17 +4210,26 @@ function viewCal(){
   const showSanc=j===cur&&rows.some(m=>!m.a);
   const ds=rows.map(m=>m.d).filter(Boolean).sort(), d0=fdt(ds[0]||''), d1=fdt(ds[ds.length-1]||'');
   const range=ds.length?(d0.d===d1.d&&d0.m===d1.m?d0.d+' '+d0.m:d0.d+(d0.m===d1.m?'':' '+d0.m)+' – '+d1.d+' '+d1.m)+' '+(ds[0]||'').slice(0,4):'Fechas por confirmar';
-  let h='<div class="cl-wrap"><div class="cl-head"><button class="cl-arr" data-act="cal-j" data-d="-1" '+(j<=1?'disabled':'')+' aria-label="Jornada anterior">‹</button>'
+  let h='<div class="cl-wrap jv"><div class="cl-head"><button class="cl-arr" data-act="cal-j" data-d="-1" '+(j<=1?'disabled':'')+' aria-label="Jornada anterior">‹</button>'
    +'<div class="cl-title"><small>3ª RFEF · Grupo 6 · 2026-27</small><h2>JORNADA '+j+'</h2><span>'+esc(range)+'</span>'
    +(j===cur?'<em class="cl-now">Jornada actual</em>':'<button class="cl-cur" data-act="cal-j" data-j="'+cur+'">↩ Ir a la jornada '+cur+'</button>')+'</div>'
    +'<button class="cl-arr" data-act="cal-j" data-d="1" '+(j>=n?'disabled':'')+' aria-label="Jornada siguiente">›</button></div>';
   if(!rows.length) return h+'<div class="empty">No hay partidos cargados para esta jornada.</div></div>';
-  let day='';
+  h+='<div class="cl-body">'; let day='';
   rows.forEach(m=>{ if(m.d!==day){ day=m.d; const f=fdt(day), c=rows.filter(x=>x.d===day).length;
       h+='<div class="cl-day"><b>'+f.w+' · '+f.d+' de '+f.m+'</b><i>'+c+' partido'+(c===1?'':'s')+'</i></div>' }
     h+=clMatch(m,tb,showSanc) });
-  h+='<p class="st-note cl-note">Posición y forma (últimos 5) calculadas con las actas cargadas antes de la jornada. Los sancionados salen de las tarjetas de la última jornada jugada. Pulsa un equipo para ver todo su calendario.</p></div>';
+  h+='</div><p class="st-note cl-note">Posición y forma (últimos 5) calculadas con las actas cargadas antes de la jornada. Los sancionados salen de las tarjetas de la última jornada jugada. Pulsa un equipo para ver todo su calendario.</p></div>';
   return h;
+}
+function clFit(){
+  const w=document.querySelector('.cl-wrap.jv'); if(!w) return;
+  if(window.innerWidth<=900){w.style.height='';w.style.removeProperty('--rh');return}
+  const body=w.querySelector('.cl-body'); if(!body) return;
+  const top=w.getBoundingClientRect().top+window.scrollY, H=Math.max(300,window.innerHeight-top-6); w.style.height=H+'px'; { const ov=document.documentElement.scrollHeight-window.innerHeight; if(ov>0){ w.style.height=Math.max(300,H-ov)+'px' } }
+  const nr=w.querySelectorAll('.cl-row').length||1, nd=w.querySelectorAll('.cl-day').length;
+  let rh=Math.max(38,(body.clientHeight-nd*30)/nr-8), f=1;
+  for(let i=0;i<14;i++){ w.style.setProperty('--rh',(rh*f).toFixed(1)); if(body.scrollHeight<=body.clientHeight+1) break; f-=.04 }
 }
 function viewCalTeam(cod){
   const n=calTotal(), cur=curJornada(), games=[];
@@ -4966,7 +5006,8 @@ if(!window.__plFit){ window.__plFit=1; window.addEventListener('resize',()=>{ tr
 const PLIMG={};
 function plIcon(i){ const it=PL_ITEMS[i]; if(!it||!it.i) return Promise.resolve(null); return PLIMG[i]||(PLIMG[i]=new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=it.i })) }
 function plMark(){ document.querySelectorAll('.pls.plsel2').forEach(e=>e.classList.remove('plsel2')); if(S.view!=='plan'||!S.plSel) return; const el=document.querySelector('[data-plf="k:'+S.plSel.d+':'+S.plSel.i+'"]'); const c=el&&el.closest('.pls'); if(c) c.classList.add('plsel2') }
-function plPost(){ document.body.classList.toggle('planv',S.view==='plan'||S.view==='cal'); if(S.view==='plan'){ plFit(); plMark() } }
+function plPost(){ document.body.classList.toggle('planv',S.view==='plan'||S.view==='cal'); if(S.view==='plan'){ plFit(); plMark() } try{ if(S.view==='cal') clFit() }catch(e){} }
+window.addEventListener('resize',()=>{ try{ if(S.view==='cal') clFit() }catch(e){} });
 /* copiar y pegar cuadros: se elige un cuadro (clic) y Cmd/Ctrl+C, luego otro cuadro y Cmd/Ctrl+V */
 document.addEventListener('mousedown',e=>{
   if(S.view!=='plan'||S.plLab||S.plEdit) return; const t=e.target&&e.target.closest?e.target.closest('[data-plf]'):null; const m=t&&String(t.dataset.plf).match(/^(k|t):(\d):(\d)$/); if(!m) return;
