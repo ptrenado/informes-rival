@@ -326,7 +326,8 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .f2 .sh-mid{flex:1;min-width:0;width:auto}
 .sheet.f2{width:740px;height:690px;padding:20px 28px;gap:10px}
 .f2{--sw:96px;--sy:28px}
-.sheet.f2:not(.wide){--sw:118px;--sy:36px;--mx:calc(52px + 2.94%);--yt:calc(44px + 1.9%);--yb:calc(68px + 1.9%)}
+.sheet.f2:not(.wide){--sw:118px;--sy:36px;--ps:1;--mx:calc(52px + 2.94%);--yt:calc(36px*var(--ps) + 2px);--yb:calc(60px*var(--ps) + 2px)}
+.sheet.f2:not(.wide) .pitch.r5{--mx:40px}
 .sheet.f2:not(.wide) .sh-col{flex:1;width:auto;min-width:0;display:flex;flex-direction:column}
 .sheet.f2:not(.wide) .pitch{width:100%;height:auto;flex:1;min-height:0;transform:none;margin:0;overflow:visible}
 .sheet.f2:not(.wide) .pitch svg.bg{width:100%;height:100%}
@@ -341,9 +342,8 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sheet.f2:not(.wide) .slot .chip svg{width:13px;height:13px}
 .sheet.f2:not(.wide) .slot .chip .cd{width:8px;height:12px}
 .sheet.f2:not(.wide) .slot.empty .ph{font-size:32px}
-.sheet.f2:not(.wide) .slot.s5{transform:scale(.88);transform-origin:50% 36px}
-.sheet.f2:not(.wide) .slot.s4{transform:scale(.96);transform-origin:50% 36px}
-.sheet.f2.wide{--sw:124px;--sy:40px;--mxl:68px;--mxr:72px;--myt:58px;--myb:68px}
+.sheet.f2:not(.wide) .slot{transform:scale(var(--ps));transform-origin:50% 36px}.sheet.f2:not(.wide) .slot .nm{max-width:94px;font-size:14.5px;letter-spacing:.02em;padding:0 5px;text-overflow:ellipsis}
+.sheet.f2.wide{--sw:124px;--sy:40px;--mxl:68px;--mxr:72px;--myt:41px;--myb:50px}
 .f2 .pitch:not(.big){width:425px;transform:scale(.89);transform-origin:0 0;margin-right:-47px;margin-bottom:-63px}
 .f2 .pitch:not(.big) svg.bg{width:425px}
 .f2 .sh-col{width:378px}
@@ -949,10 +949,17 @@ function pitchHTML(m,which,stat,hz){
       if(p.fr&&k>=3){ const mx=k>=5?46:(k===4?52:34); d-=mx; }
     }
     /* línea defensiva de 4: los dos centrales algo más separados para que las tarjetas de uno no pisen al otro */
-    let xfv=p.xf; if(k===5&&p.ri>0&&!p.fr&&e>0) xfv=e===1?(j<2?12:88):50; if(p.ri===1&&k===4&&(j===1||j===2)) xfv=(j===1?29:71);
+    let xfv=p.xf; if(k===5&&p.ri>0&&!p.fr&&e>0) xfv=e===1?(j<2?12:88):50; if(p.ri===1&&k===4&&(j===1||j===2)) xfv=(j===1?32:68);
     return {hz:1,Fd:1-p.F,xf:xfv,dyd:d,s:p.s,eb:p.xf>=99,fr:p.fr};
   });
-  let h='<div class="pitch'+(hz?' hz':'')+'">'+(hz?PITCHH:PITCH);
+  let ps=1,r5=false;
+  if(!hz){
+    const n=Math.max.apply(null,pos.map(p=>p.ri))+1; r5=pos.some(p=>p.k>=5&&p.ri>0); const H=435;
+    ps=Math.min(1,(H-4-4*(n-1))/(98+116*(n-1))); if(r5) ps=Math.min(ps,.84); ps=Math.floor(ps*100)/100;
+    const sp=(H-98*ps-4)/(n-1), free=Math.max(0,sp-116*ps-4);
+    pos=pos.map(p=>{const q=Object.assign({},p); q.dy=p.dy<0?-Math.min(-p.dy,Math.round(free)):0; q.s=0; return q});
+  }
+  let h='<div class="pitch'+(hz?' hz':'')+(r5?' r5':'')+'"'+(hz?'':' style="--ps:'+ps+'"')+'>'+(hz?PITCHH:PITCH);
   pos.forEach((p,i)=>{h+=slotHTML(m,player(arr[i]),i,which,p)});
   return h+'</div>';
 }
