@@ -326,7 +326,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .f2 .sh-mid{flex:1;min-width:0;width:auto}
 .sheet.f2{width:740px;height:690px;padding:20px 28px;gap:10px}
 .f2{--sw:96px;--sy:28px}
-.sheet.f2:not(.wide){--sw:118px;--sy:36px;--mx:calc(52px + 2.94%);--mx5:calc(46px + 1.5%);--yt:calc(44px + 1.9%);--yb:calc(68px + 1.9%)}
+.sheet.f2:not(.wide){--sw:118px;--sy:36px;--mx:calc(52px + 2.94%);--yt:calc(44px + 1.9%);--yb:calc(68px + 1.9%)}
 .sheet.f2:not(.wide) .sh-col{flex:1;width:auto;min-width:0;display:flex;flex-direction:column}
 .sheet.f2:not(.wide) .pitch{width:100%;height:auto;flex:1;min-height:0;transform:none;margin:0;overflow:visible}
 .sheet.f2:not(.wide) .pitch svg.bg{width:100%;height:100%}
@@ -343,8 +343,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sheet.f2:not(.wide) .slot.empty .ph{font-size:32px}
 .sheet.f2:not(.wide) .slot.s5{transform:scale(.88);transform-origin:50% 36px}
 .sheet.f2:not(.wide) .slot.s4{transform:scale(.96);transform-origin:50% 36px}
-.sheet.f2:not(.wide) .slot.r5{transform:scale(.76);transform-origin:50% 36px}
-.sheet.f2.wide{--sw:124px;--sy:40px;--mxl:68px;--mxr:72px;--myt:58px;--myb:68px;--myt5:42px;--myb5:50px}
+.sheet.f2.wide{--sw:124px;--sy:40px;--mxl:68px;--mxr:72px;--myt:58px;--myb:68px}
 .f2 .pitch:not(.big){width:425px;transform:scale(.89);transform-origin:0 0;margin-right:-47px;margin-bottom:-63px}
 .f2 .pitch:not(.big) svg.bg{width:425px}
 .f2 .sh-col{width:378px}
@@ -369,7 +368,7 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sheet.f2.wide .slot.evr .ev,.sheet.f2.wide .slot.evl .ev{position:absolute;top:8px;margin:0;flex-direction:column;align-items:flex-start;gap:3px;flex-wrap:nowrap}
 .sheet.f2.wide .slot.evr .ev{left:calc(50% + 43px)}.sheet.f2.wide .slot.evl .ev{right:calc(50% + 43px);align-items:flex-end}
 .sheet.f2.wide .slot .chip{font-size:14px;line-height:17px;padding:0 6px 0 5px;border-radius:8px}.sheet.f2.wide .slot .chip svg{width:13px;height:13px}.sheet.f2.wide .slot .chip .cd{width:8px;height:12px}
-.sheet.f2.wide .slot.s5{transform:scale(.86);transform-origin:50% 40px}.sheet.f2.wide .slot.r5{transform:scale(.7);transform-origin:50% 40px}.sheet.f2.wide .slot.r5 .ev{position:absolute;top:8px;left:calc(50% + 43px);margin:0;flex-direction:column;align-items:flex-start;gap:3px;flex-wrap:nowrap}.sheet.f2.wide .slot.s4{transform:scale(.96);transform-origin:50% 40px}
+.sheet.f2.wide .slot.s5{transform:scale(.86);transform-origin:50% 40px}.sheet.f2.wide .slot.s4{transform:scale(.96);transform-origin:50% 40px}
 .f2 .sh-head{flex-direction:column;align-items:stretch;height:auto;gap:7px;padding-bottom:8px}
 .f2 .sh-head>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .f2 .sh-team{font-size:34px;white-space:nowrap}
@@ -837,10 +836,11 @@ function layout(str){
       /* x (legado, para la hoja apaisada) y xf: 0 = línea de banda izquierda, 100 = derecha */
       let x,xf; if(k===1){x=50;xf=50} else if(k===2){x=34+j*32;xf=30+j*40} else if(k===3){x=20+j*30;xf=j*50} else {x=16+j*(68/(k-1));xf=j*(100/(k-1))}
       let y=y0, dy=0;
-      if(ri>0&&k>=5){y=y0;dy=0}   /* línea de 5: todos en la misma línea (más pequeños) */
+      if(ri>0&&k===5&&j>0&&j<4) x=j===1?30:(j===2?50:70);
+      if(ri>0&&k>=5){const e5=Math.min(j,k-1-j); y=y0+(e5===0?-8:0); dy=e5===0?-40:0}   /* línea de 5: 3 centrales en su línea y los dos carrileros algo adelantados */
       else if(ri>0&&k>=3&&(j===0||j===k-1)){y=y0-(k===4?6:5);dy=k===4?-22:-16}
       if(front) dy=0;   /* la línea de ataque pegada arriba */
-      out.push({x:x,y:y,s:(k>=5||n>=6)?2:(n>=5?1:0),r5:k>=5&&ri>0,xf:xf,F:F,dy:dy,k:k,j:j,ri:ri,fr:front});
+      out.push({x:x,y:y,s:(k>=5||n>=6)?2:(n>=5?1:0),xf:xf,F:F,dy:dy,k:k,j:j,ri:ri,fr:front});
     }
   });
   return out;
@@ -931,11 +931,11 @@ function chipsFor(m,pid){
   }).join('');
 }
 function slotHTML(m,pl,i,which,p){
-  const st=p.hz?'left:calc(var(--mxl) + (100% - var(--mxl) - var(--mxr))*'+p.Fd.toFixed(4)+' + '+p.dyd+'px - var(--sw)/2);top:calc('+(p.r5?'var(--myt5)':'var(--myt)')+' + (100% - '+(p.r5?'var(--myt5)':'var(--myt)')+' - '+(p.r5?'var(--myb5)':'var(--myb)')+')*'+(p.xf/100).toFixed(4)+' - var(--sy))':(p.F!=null)?'left:calc('+(p.r5?'var(--mx5)':'var(--mx)')+' + (100% - 2*'+(p.r5?'var(--mx5)':'var(--mx)')+')*'+(p.xf/100).toFixed(4)+' - var(--sw)/2);top:calc(var(--yt) + (100% - var(--yt) - var(--yb))*'+p.F.toFixed(4)+' + '+p.dy+'px - var(--sy))':'left:calc('+p.x.toFixed(2)+'% - var(--sw,96px)/2);top:calc('+p.y.toFixed(2)+'% - var(--sy,28px))';
+  const st=p.hz?'left:calc(var(--mxl) + (100% - var(--mxl) - var(--mxr))*'+p.Fd.toFixed(4)+' + '+p.dyd+'px - var(--sw)/2);top:calc(var(--myt) + (100% - var(--myt) - var(--myb))*'+(p.xf/100).toFixed(4)+' - var(--sy))':(p.F!=null)?'left:calc(var(--mx) + (100% - 2*var(--mx))*'+(p.xf/100).toFixed(4)+' - var(--sw)/2);top:calc(var(--yt) + (100% - var(--yt) - var(--yb))*'+p.F.toFixed(4)+' + '+p.dy+'px - var(--sy))':'left:calc('+p.x.toFixed(2)+'% - var(--sw,96px)/2);top:calc('+p.y.toFixed(2)+'% - var(--sy,28px))';
   const base='role="button" tabindex="0" data-act="pick" data-which="'+which+'" data-i="'+i+'" style="'+st+'"';
-  if(!pl) return '<div class="slot empty'+(p.s?' s'+(p.s===2?'5':'4'):'')+(p.r5?' r5':'')+(p.eb?(p.fr?' evl':' evr'):'')+'" '+base+' aria-label="Elegir jugador para la posición '+(i+1)+'"><div class="ph"><span class="plus">+</span></div></div>';
+  if(!pl) return '<div class="slot empty'+(p.s?' s'+(p.s===2?'5':'4'):'')+(p.eb?(p.fr?' evl':' evr'):'')+'" '+base+' aria-label="Elegir jugador para la posición '+(i+1)+'"><div class="ph"><span class="plus">+</span></div></div>';
   let nm=shortOf(pl); if(nm.length>12) nm=nm.slice(0,11)+'…';
-  return '<div class="slot'+(p.s?' s'+(p.s===2?'5':'4'):'')+(p.r5?' r5':'')+(p.eb?(p.fr?' evl':' evr'):'')+'" '+base+' aria-label="'+esc(pl.name)+', cambiar jugador"><div class="ph"'+photoStyle(pl)+'>'+(pl.photo?'':esc(initials(pl.name)))+'<span class="num">'+esc(pl.number||'–')+'</span></div><div class="nm">'+esc(nm)+'</div><div class="ev">'+chipsFor(m,pl.id)+'</div></div>';
+  return '<div class="slot'+(p.s?' s'+(p.s===2?'5':'4'):'')+(p.eb?(p.fr?' evl':' evr'):'')+'" '+base+' aria-label="'+esc(pl.name)+', cambiar jugador"><div class="ph"'+photoStyle(pl)+'>'+(pl.photo?'':esc(initials(pl.name)))+'<span class="num">'+esc(pl.number||'–')+'</span></div><div class="nm">'+esc(nm)+'</div><div class="ev">'+chipsFor(m,pl.id)+'</div></div>';
 }
 function pitchHTML(m,which,stat,hz){
   const arr=norm(m[which]); let pos=layout(which==='start'?m.formStart:m.formEnd);
@@ -943,14 +943,14 @@ function pitchHTML(m,which,stat,hz){
     /* en la hoja apaisada: laterales/extremos adelantados y centrales/mediocentros algo por detrás (eje de profundidad) */
     let d=0; const k=p.k, j=p.j, e=Math.min(j,k-1-j);
     if(p.ri>0){
-      if(k>=5) d=0;
+      if(k>=5) d=e===0?86:0;
       else if(k===4) d=[52,-30][e];
       else if(k===3) d=[34,-34][e===0?0:1];
       if(p.fr&&k>=3){ const mx=k>=5?46:(k===4?52:34); d-=mx; }
     }
     /* línea defensiva de 4: los dos centrales algo más separados para que las tarjetas de uno no pisen al otro */
-    let xfv=p.xf; if(p.ri===1&&k===4&&(j===1||j===2)) xfv=(j===1?29:71);
-    return {hz:1,Fd:1-p.F,xf:xfv,dyd:d,s:p.s,r5:p.r5,eb:p.xf>=99,fr:p.fr};
+    let xfv=p.xf; if(k===5&&p.ri>0&&!p.fr&&e>0) xfv=e===1?(j<2?12:88):50; if(p.ri===1&&k===4&&(j===1||j===2)) xfv=(j===1?29:71);
+    return {hz:1,Fd:1-p.F,xf:xfv,dyd:d,s:p.s,eb:p.xf>=99,fr:p.fr};
   });
   let h='<div class="pitch'+(hz?' hz':'')+'">'+(hz?PITCHH:PITCH);
   pos.forEach((p,i)=>{h+=slotHTML(m,player(arr[i]),i,which,p)});
