@@ -289,6 +289,49 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
  .cl-th{grid-template-columns:auto 1fr}.cl-th .btn{grid-column:1/-1;justify-self:start}.cl-th .cl-form{grid-column:1/-1}
  .cl-tr{grid-template-columns:34px 1fr auto;grid-template-areas:"j o res" "d ha c";row-gap:4px}.cl-j{grid-area:j}.cl-o{grid-area:o}.cl-res{grid-area:res}.cl-d{grid-area:d}.cl-ha{grid-area:ha;padding:3px 8px}.cl-c{grid-area:c;grid-column:3}}
 
+
+/* calendario: jornada entera en una sola pantalla (escritorio) */
+.cl-sc.more{background:rgba(120,120,120,.18);border-color:rgba(120,120,120,.4)}
+.cl-if{display:none}
+.cl-dt{grid-column:4/-1;display:flex;flex-direction:column;gap:3px;margin-top:2px}.cl-gl{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font:500 12px var(--f-body)}.cl-gl>i{font-style:normal;width:18px;text-align:center}.cl-gl .cd{display:inline-block}
+.cl-g{background:rgba(120,120,120,.14);border-radius:999px;padding:1px 9px;color:var(--muted)}.cl-g.own{background:color-mix(in srgb,#16A34A 16%,transparent);color:var(--ink);font-weight:600}.cl-gl.rj .cl-g{background:color-mix(in srgb,#DC2626 12%,transparent)}.cl-gl.rj .cl-g.own{background:color-mix(in srgb,#DC2626 22%,transparent)}
+.cl-c{display:flex;flex-direction:column;gap:2px;min-width:0}.cl-c .cl-cp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.cl-c .cl-ref{display:flex;align-items:center;gap:6px;font:500 12px var(--f-body);color:var(--muted)}.cl-c .cl-ref b{color:var(--ink)}.cl-c .wh{width:16px;height:16px}
+@media(max-width:900px){.cl-if{display:flex;grid-column:1/-1;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;margin-top:4px;padding-top:6px;border-top:1px dashed rgba(120,120,120,.35);font:500 12px var(--f-body);color:var(--muted)}.cl-if .cl-ref{display:inline-flex;align-items:center;gap:6px}.cl-if .cl-ref b{color:var(--ink)}.cl-if .wh{width:16px;height:16px}.cl-dt{grid-column:1/-1}.cl-tr{grid-template-areas:"j o res" "d ha c"}}
+@media(min-width:901px){
+ .cl-wrap{max-width:1280px;padding:0 0 10px}
+ .cl-head{padding:clamp(4px,.9vh,12px) 18px;margin-bottom:clamp(3px,.8vh,10px);border-radius:18px;grid-template-columns:auto 1fr auto}
+ .cl-title{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:4px 16px}.cl-title small{display:none}.cl-title h2{font-size:clamp(22px,4vh,40px)}.cl-title span{font-size:clamp(12px,1.7vh,15px)}.cl-now,.cl-cur{margin:0}
+ .cl-arr{width:clamp(36px,5vh,48px);height:clamp(36px,5vh,48px);font-size:clamp(24px,3.6vh,32px)}
+ .cl-day{margin:clamp(3px,.8vh,10px) 4px clamp(2px,.4vh,5px);font-size:clamp(11px,1.5vh,13px)}
+ .cl-row{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr) minmax(170px,.55fr);gap:0 14px;padding:clamp(2px,.6vh,8px) 16px;margin-bottom:clamp(2px,.5vh,8px);border-radius:14px}
+ .cl-row .cl-if{display:flex;flex-direction:column;gap:2px;grid-column:auto;border:0;margin:0;padding:0 0 0 12px;border-left:1px solid rgba(120,120,120,.3);min-width:0}.cl-if .cl-cp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 clamp(10px,1.5vh,12px) var(--f-body);color:var(--muted)}.cl-if .cl-ref{font-size:clamp(10px,1.5vh,12px)}
+ .cl-t{gap:clamp(1px,.4vh,4px)}.cl-nm{gap:10px}.cl-cr{width:clamp(24px,4.4vh,40px);height:clamp(24px,4.4vh,40px)}.cl-nm b{font-size:clamp(12px,1.95vh,17px)}
+ .cl-st{flex-wrap:nowrap;gap:6px}.cl-pos{font-size:clamp(10px,1.5vh,12px);padding:1px 7px}.cl-pts{font-size:clamp(10px,1.4vh,12px);white-space:nowrap}.fd{width:clamp(14px,2.1vh,18px);height:clamp(14px,2.1vh,18px);font-size:9px}.cl-sc{font-size:clamp(10px,1.4vh,11.5px);padding:1px 7px;white-space:nowrap}.cl-ok{font-size:clamp(10px,1.4vh,11.5px);white-space:nowrap}
+ .cl-mid{min-width:0}.cl-mid small{font-size:clamp(9px,1.3vh,11px)}.cl-hr,.cl-sc2{font-size:clamp(18px,3.3vh,28px)}.cl-sc2{padding:1px 12px}
+ .cl-note{display:none}
+ .cl-tr{grid-template-columns:44px 96px 62px minmax(0,1fr) 112px minmax(0,1.15fr)}
+}
+@media(max-width:900px){.cl-note{display:block}}
+
+
+.cl-t{cursor:pointer}.cl-tx{display:flex;flex-direction:column;gap:4px;min-width:0}.cl-nb{font:700 clamp(14px,1.9vw,19px)/1.15 var(--f-display);letter-spacing:.02em;overflow-wrap:anywhere}.cl-t:hover .cl-nb{text-decoration:underline}
+.cl-t.l .cl-tx{align-items:flex-end}
+@media(max-width:700px){.cl-t{align-items:center!important}.cl-tx{align-items:center!important}.cl-nb{font-size:13px;text-align:center}}
+@media(min-width:901px){
+ .cl-t{display:grid;gap:0 10px;align-items:center}.cl-t.v{grid-template-columns:auto minmax(0,1fr)}.cl-t.l{grid-template-columns:minmax(0,1fr) auto}.cl-t.l .cl-cr{order:2}.cl-t.l .cl-tx{order:1}
+ .cl-nb{font-size:clamp(12px,1.95vh,17px)}.cl-cr{width:clamp(28px,4.8vh,46px);height:clamp(28px,4.8vh,46px)}.cl-tx{gap:clamp(1px,.35vh,4px)}
+}
+
+
+/* portada única: 4 tarjetas arriba y 3 abajo */
+.cv5.cv7{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(2,1fr);min-height:min(68vh,720px);align-items:stretch;gap:clamp(10px,2.2vh,24px) clamp(10px,1.6vw,22px);padding-bottom:clamp(8px,2vh,24px)}
+.cv7 .big{grid-column:span 3}.cv7 .big:nth-child(n+5){grid-column:span 4}
+.cv7 .big{padding:clamp(12px,3.2vh,34px) 12px;gap:clamp(6px,1.2vh,12px)}.cv7 .big .ic{font-size:clamp(34px,8vh,78px)}.cv7 .big .ic svg,.cv7 .big .ic .rf{height:clamp(44px,10vh,92px);width:auto}.cv7 .big .ic .rf{width:clamp(44px,10vh,92px)}
+.cv7 .big b{font-size:clamp(15px,min(1.55vw,4vh),34px)}
+.cv7 .big small.chips i{font-size:clamp(10px,min(.8vw,1.9vh),14px);padding:4px 10px}
+@media(max-width:900px){.cv5.cv7{grid-template-columns:1fr;grid-template-rows:none}.cv7 .big,.cv7 .big:nth-child(n+5){grid-column:auto}}
+
+.cl-c em{align-self:flex-start;margin:2px 0 0}.cl-gl>i.cd{width:11px;height:15px;margin:0 3px;border-radius:2px}
 .cv5 .soon-b.prb{background:#F59E0B;color:#1c1300;border-color:#F59E0B}
 .pr-badge{display:inline-block;font:700 12px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:#F59E0B;color:#1c1300;margin-left:12px;vertical-align:middle}
 .pr-note{background:#FFF4D6;border:1px solid #F2C14E;color:#4a3500;border-radius:8px;padding:10px 14px;margin-bottom:14px;font:500 14px/1.4 var(--f-body)}
@@ -1647,8 +1690,8 @@ async function updClick(){
   try{await S.db.collection('ffcv').doc('solicitud').set({j,estado:'pendiente',at:new Date().toISOString()});toast('Jornada '+j+' solicitada. Se actualizará en cuanto se procese.');render()}catch(e){toast('No se pudo registrar la petición.')}}
 function coverHTML(mode){
   const eq=mode==='eq';
-  let h='<div class="cover cv-home'+(eq?' cv-eq':'')+'">'+coverBG()+'<div class="cv-bar">'+(eq?'<button class="btn" data-act="home" style="font-weight:700">← Portada</button>':'<button class="btn" data-act="start" style="font-weight:700;margin-right:auto">← Inicio</button>')+updBtn()+(S.assets?(S.coverEdit?'<label class="btn" style="cursor:pointer">'+(ligaDoc().bg?'Cambiar':'Subir')+' escudo de fondo<input type="file" accept="image/*" hidden data-liga="bg" aria-label="Escudo de fondo"></label>'+(ligaDoc().bg?'<button class="btn" data-act="bg-del">Quitar fondo</button>':''):'')+'<button class="btn" data-act="cover-edit">'+(S.coverEdit?'Terminar edición':'Editar portada')+'</button>':'')+'</div>'
-   +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>'+(eq?'Equipos':'Rivales')+'</b><span>3ª RFEF · Grupo 6 · Temporada 2026-2027</span></div></div>';
+  let h='<div class="cover cv-home'+(eq?' cv-eq':'')+'">'+coverBG()+'<div class="cv-bar">'+(eq?'<button class="btn" data-act="home" style="font-weight:700">← Portada</button>':'<span style="margin-right:auto"></span>')+updBtn()+(S.assets?(S.coverEdit?'<label class="btn" style="cursor:pointer">'+(ligaDoc().bg?'Cambiar':'Subir')+' escudo de fondo<input type="file" accept="image/*" hidden data-liga="bg" aria-label="Escudo de fondo"></label>'+(ligaDoc().bg?'<button class="btn" data-act="bg-del">Quitar fondo</button>':''):'')+'<button class="btn" data-act="cover-edit">'+(S.coverEdit?'Terminar edición':'Editar portada')+'</button>':'')+'</div>'
+   +'<div class="cv-head">'+logoHTML('rfef','RFEF')+'<div class="cv-title"><b>'+(eq?'Equipos':'3ª RFEF')+'</b><span>'+(eq?'3ª RFEF · Grupo 6 · Temporada 2026-2027':'Grupo 6 · Temporada 2026-2027')+'</span></div></div>';
   if(!eq){
     const refSub=(()=>{let sub='Datos de la FFCV';try{if(S.loaded.actas){const q=refStats();const tt=refTotals(); sub=tt.total+' árbitros · '+q.T.pj+' partidos'}}catch(e){}return sub})();
     const chips=a=>'<small class="chips">'+a.map(x=>'<i>'+x+'</i>').join('')+'</small>';
@@ -1656,7 +1699,9 @@ function coverHTML(mode){
     const rf=ligaDoc().rfef, icEq=rf?'<span class="rf" style="background-image:url(\'/_blob/'+esc(rf)+'\')"></span>':'<span class="rf empty">RFEF</span>';
     const icPiz='<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="2" y="2" width="116" height="86" rx="9" fill="#37474F"/><rect x="8" y="8" width="104" height="74" rx="4" fill="#2E7D32"/><g fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6"><rect x="12" y="12" width="96" height="66"/><path d="M60 12V78"/><circle cx="60" cy="45" r="10"/><rect x="12" y="28" width="16" height="34"/><rect x="92" y="28" width="16" height="34"/></g><g stroke="#fff" stroke-width="1.5"><circle cx="30" cy="36" r="4.5" fill="#1E88E5"/><circle cx="30" cy="56" r="4.5" fill="#1E88E5"/><circle cx="52" cy="45" r="4.5" fill="#1E88E5"/><circle cx="74" cy="30" r="4.5" fill="#E53935"/><circle cx="76" cy="58" r="4.5" fill="#E53935"/><circle cx="92" cy="45" r="4.5" fill="#E53935"/></g><path d="M56 45 C66 38 80 36 88 40" fill="none" stroke="#FDD835" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M88 40 L81 37.5 M88 40 L83 46" stroke="#FDD835" stroke-width="2.4" stroke-linecap="round"/></svg>';
     const icArb=ICARB;
-    return h+'<div class="cv5 cv6">'
+    const lt=teamByName('Atlético Levante'), icLev=lt&&lt.crest?'<span class="rf" style="background-image:url(\'/_blob/'+esc(lt.crest)+'\')"></span>':'<span class="rf empty">ALV</span>';
+    return h+'<div class="cv5 cv7">'
+      +tile('open-lev',icLev,'Atlético Levante',chips(['Datos At. Levante','Convocatoria','Planificación Semanal']),'#8E1B3C')
       +tile('open-cal','📅','Calendario',chips(['Jornada '+(()=>{try{return curJornada()}catch(e){return nextJornada()}})(),'Enfrentamientos','Por equipo']),'#0E7490')
       +tile('open-equipos',icEq,'Equipos',chips([G6.length+' Equipos','Fichas','Alineaciones','Informes']),'#1E3A8A')
       +tile('open-goles','⚽','Datos goles 26‑27',chips(['Franjas','Origen','Comparativas']),'#C2410C')
@@ -1797,7 +1842,7 @@ function render(){
   try{ applyChrome() }catch(e){}
   if((S.tab==='golesL'||S.tab==='clasL')&&!isLevT(team())) S.tab='partido';
   if((S.tab==='juego'||S.tab==='alin')&&isLevT(team())) S.tab='partido';
-  if(S.view==='start') v.innerHTML=startHTML();
+  if(S.view==='start') v.innerHTML=coverHTML();
   else if(S.view==='lev') v.innerHTML=levMenuHTML();
   else if(S.view==='conv') v.innerHTML=viewConv();
   else if(S.view==='plan') v.innerHTML=viewPlan();
@@ -4106,19 +4151,26 @@ function sancOf(cod){
 const campoOf=cod=>{const c=FFmap('campos')[cod]||(estOf(cod)||{}).n||''; return String(c).replace(/\sF-?11\b/,'').replace(/\s+/g,' ').trim()};
 const clCrest=cod=>{const u=crestOf(cod); return u?'<img class="cl-cr" src="'+esc(u)+'" alt="">':'<span class="cl-cr ph">'+esc(FFNAME(cod).replace(/^(C\.D\.|U\.D\.|C\.F\.|S\.C\.|At\.|Athletic Club)\s*/,'').charAt(0))+'</span>'};
 const clForm=f=>{const L=f.slice(-5); let h=''; for(let i=0;i<5;i++){const r=L[i-(5-L.length)]; h+=r&&i>=5-L.length?'<i class="fd '+r.toLowerCase()+'">'+r+'</i>':'<i class="fd n"></i>'} return '<span class="cl-form" title="Últimos 5 partidos (el más reciente, a la derecha)">'+h+'</span>'};
+const shortN=n=>{n=String(n||'').trim().replace(/\s+/g,' '); const p=n.split(' '); return p.length>1?p[0].charAt(0)+'. '+p.slice(1).join(' '):n};
 function clSide(cod,j,al,showSanc,tb){
   const t=tb.T[cod]||{pj:0,pts:0,f:[]}, p=tb.pos[cod], sn=showSanc?sancOf(cod):[];
-  return '<div class="cl-t '+al+(cod===LEV_COD?' lev':'')+'"><div class="cl-nm" role="button" tabindex="0" data-act="cal-team" data-cod="'+cod+'">'+clCrest(cod)+'<b>'+esc(FFNAME(cod))+'</b></div>'
-   +'<div class="cl-st">'+(p?'<span class="cl-pos">'+p+'º</span><span class="cl-pts">'+t.pts+' pts</span>':'<span class="cl-pts">Sin partidos</span>')+clForm(t.f)+'</div>'
-   +(showSanc?'<div class="cl-sn">'+(sn.length?sn.map(x=>'<span class="cl-sc"><i class="cd '+(x.y?'y':'r')+'"></i>'+(x.d?esc(x.d)+' · ':'')+esc(x.n)+'</span>').join(''):'<span class="cl-ok">✔ Sin sancionados</span>')+'</div>':'')+'</div>';
+  const chip=x=>'<span class="cl-sc"><i class="cd '+(x.y?'y':'r')+'"></i>'+(x.d?esc(x.d)+' · ':'')+esc(shortN(x.n))+'</span>';
+  const lim=window.innerWidth>=1450?2:1; const sh=sn.slice(0,lim).map(chip).join('')+(sn.length>lim?'<span class="cl-sc more" title="'+esc(sn.map(x=>(x.d?x.d+' · ':'')+x.n).join(', '))+'">+'+(sn.length-lim)+'</span>':'');
+  return '<div class="cl-t '+al+(cod===LEV_COD?' lev':'')+'" role="button" tabindex="0" data-act="cal-team" data-cod="'+cod+'">'+clCrest(cod)+'<div class="cl-tx"><b class="cl-nb">'+esc(FFNAME(cod))+'</b>'
+   +'<div class="cl-st">'+(p?'<span class="cl-pos">'+p+'º</span><span class="cl-pts">'+t.pts+' pts</span>':'<span class="cl-pts">Sin partidos</span>')+clForm(t.f)
+   +(showSanc?(sn.length?sh:'<span class="cl-ok" title="Sin sancionados">✔ Sin sanc.</span>'):'')+'</div></div></div>';
 }
+const refOf=m=>{ if(m.a){const r=(m.a.a||[]).find(x=>/:P$/.test(String(x))); if(r) return String(r).split(':')[0]} return m.ref||'' };
 function clMatch(m,tb,showSanc){
-  const a=m.a, dt=fdt(m.d), camp=campoOf(m.L), rf=m.ref?niceName(FFREF(m.ref)):'';
-  const mid=a?'<div class="cl-mid"><small>'+dt.ws+' '+dt.d+' '+dt.ms+'</small><div class="cl-sc2">'+a.gl+' – '+a.gv+'</div><small>'+esc(m.h)+' · Final</small></div>'
-    :'<div class="cl-mid"><small>'+dt.ws+' '+dt.d+' '+dt.ms+'</small><div class="cl-hr">'+esc(m.h||'--:--')+'</div><small>vs</small></div>';
+  const a=m.a, dt=fdt(m.d), camp=campoOf(m.L), rc=refOf(m), rf=rc?niceName(FFREF(rc)):'';
+  const mid=a?'<div class="cl-mid"><small>'+dt.ws+' '+dt.d+' '+dt.ms+'</small><div class="cl-sc2">'+a.gl+' – '+a.gv+'</div></div>'
+    :'<div class="cl-mid"><small>'+dt.ws+' '+dt.d+' '+dt.ms+'</small><div class="cl-hr">'+esc(m.h||'--:--')+'</div></div>';
   return '<div class="cl-row'+((m.L===LEV_COD||m.V===LEV_COD)?' lev':'')+'">'+clSide(m.L,m.j,'l',showSanc,tb)+mid+clSide(m.V,m.j,'v',showSanc,tb)
-   +'<div class="cl-ft"><span>🏟️ '+(camp?esc(camp)+' ('+esc(FFNAME(m.L))+')':'Campo por confirmar')+'</span><span class="cl-ref">'+WHISTLE+(rf?'Árbitro: <b>'+esc(rf)+'</b>':'Árbitro por designar')+'</span></div></div>';
+   +'<div class="cl-if"><span class="cl-cp" title="'+esc(camp)+'">🏟️ '+(camp?esc(camp):'Campo por confirmar')+'</span><span class="cl-ref">'+WHISTLE+(rf?'<b>'+esc(rf)+'</b>':'Árbitro por designar')+'</span></div></div>';
 }
+/* goles y expulsiones de un acta */
+function actaGoals(a){ const out=[]; [0,1].forEach(s=>(a['g'+s]||[]).forEach(x=>{const q=String(x).split(':'); const og=q[2]==='102'; out.push({min:parseInt(q[0],10)||0,side:og?1-s:s,name:goalName(q[1]),og:og,pen:q[2]==='101'})})); return out.sort((x,y)=>x.min-y.min) }
+function actaRojas(a){ const out=[]; [0,1].forEach(k=>{ try{ tarj(a,k).forEach(s=>{const x=s.split(':'); if(x[2]==='101'||x[3]==='1') out.push({min:parseInt(x[0],10)||0,side:k,name:goalName(x[1]),dbl:x[3]==='1'&&x[2]!=='101'})}) }catch(e){} }); return out.sort((x,y)=>x.min-y.min) }
 function viewCal(){
   if(!S.loaded.actas||!S.loaded.ffcv) return '<div class="empty">Cargando calendario…</div>';
   if(S.calTeam) return viewCalTeam(S.calTeam);
@@ -4146,14 +4198,17 @@ function viewCalTeam(cod){
   let h='<div class="cl-wrap"><div class="cl-th'+(cod===LEV_COD?' lev':'')+'"><button class="btn" data-act="cal-back">← Jornada '+(S.calJ||cur)+'</button>'+clCrest(cod).replace('cl-cr','cl-cr big')
    +'<div class="cl-tt"><small>Calendario 2026-27 · 3ª RFEF Grupo 6</small><h2>'+esc(FFNAME(cod))+'</h2><span>'+(tb.pos[cod]?tb.pos[cod]+'º · ':'')+t.pts+' pts · '+t.pj+' PJ · '+w+'G '+e+'E '+l+'P · GF '+t.gf+' / GC '+t.gc+'</span></div>'+clForm(t.f)+'</div>';
   const nx=games.find(m=>!m.a&&m.j>=cur);
-  h+='<div class="cl-tl">'+games.map(m=>{ const home=m.L===cod, opp=home?m.V:m.L, a=m.a, dt=fdt(m.d);
-    let res='', cls='';
-    if(a){ const gf=home?a.gl:a.gv, gc=home?a.gv:a.gl; cls=gf>gc?'g':gf<gc?'p':'e'; res='<span class="cl-r '+cls+'">'+(cls==='g'?'G':cls==='p'?'P':'E')+'</span><b class="cl-gs">'+a.gl+' – '+a.gv+'</b>' }
+  h+='<div class="cl-tl">'+games.map(m=>{ const home=m.L===cod, opp=home?m.V:m.L, a=m.a, dt=fdt(m.d), me=home?0:1;
+    let res='', cls='', det='';
+    if(a){ const gf=home?a.gl:a.gv, gc=home?a.gv:a.gl; cls=gf>gc?'g':gf<gc?'p':'e'; res='<span class="cl-r '+cls+'">'+(cls==='g'?'G':cls==='p'?'P':'E')+'</span><b class="cl-gs">'+a.gl+' – '+a.gv+'</b>';
+      const gl=actaGoals(a), rj=actaRojas(a);
+      det='<div class="cl-dt">'+(gl.length?'<div class="cl-gl"><i>⚽</i>'+gl.map(g=>'<span class="cl-g'+(g.side===me?' own':'')+'">'+g.min+"' "+esc(g.name)+(g.pen?' (p)':'')+(g.og?' (p.p.)':'')+'</span>').join('')+'</div>':'<div class="cl-gl"><i>⚽</i><span class="cl-g">Sin goles</span></div>')
+        +(rj.length?'<div class="cl-gl rj"><i class="cd r"></i>'+rj.map(g=>'<span class="cl-g'+(g.side===me?' own':'')+'">'+g.min+"' "+esc(g.name)+(g.dbl?' (doble amarilla)':'')+'</span>').join('')+'</div>':'')+'</div>' }
     else res='<span class="cl-hh">'+esc(m.h||'--:--')+'</span>';
-    const camp=campoOf(m.L);
-    return '<div class="cl-tr '+cls+(m===nx?' nx':'')+'"><span class="cl-j">J'+m.j+'</span><span class="cl-d">'+dt.ws+' '+dt.d+' '+dt.ms+'</span><span class="cl-ha '+(home?'h':'a')+'">'+(home?'CASA':'FUERA')+'</span>'
-     +'<span class="cl-o" role="button" tabindex="0" data-act="cal-team" data-cod="'+opp+'" data-keep="1">'+clCrest(opp)+'<b>'+esc(FFNAME(opp))+'</b></span><span class="cl-res">'+res+'</span>'
-     +'<span class="cl-c">'+(camp?'🏟️ '+esc(camp):'')+(m===nx?' <em>PRÓXIMO</em>':'')+'</span></div>' }).join('')+'</div></div>';
+    const camp=campoOf(m.L), rc=refOf(m), rf=rc?niceName(FFREF(rc)):'';
+    return '<div class="cl-tr '+cls+(m===nx?' nx':'')+'"><span class="cl-j">J'+m.j+'</span><span class="cl-d">'+dt.ws+' '+dt.d+' '+dt.ms+(a?'':'')+'</span><span class="cl-ha '+(home?'h':'a')+'">'+(home?'CASA':'FUERA')+'</span>'
+     +'<span class="cl-o" role="button" tabindex="0" data-act="cal-team" data-cod="'+opp+'">'+clCrest(opp)+'<b>'+esc(FFNAME(opp))+'</b></span><span class="cl-res">'+res+'</span>'
+     +'<span class="cl-c"><span class="cl-cp" title="'+esc(camp)+'">'+(camp?'🏟️ '+esc(camp):'')+'</span><span class="cl-ref">'+WHISTLE+(rf?'<b>'+esc(rf)+'</b>':'Árbitro por designar')+'</span>'+(m===nx?'<em>PRÓXIMO</em>':'')+'</span>'+det+'</div>' }).join('')+'</div></div>';
   return h;
 }
 
@@ -4911,7 +4966,7 @@ if(!window.__plFit){ window.__plFit=1; window.addEventListener('resize',()=>{ tr
 const PLIMG={};
 function plIcon(i){ const it=PL_ITEMS[i]; if(!it||!it.i) return Promise.resolve(null); return PLIMG[i]||(PLIMG[i]=new Promise(r=>{ const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=it.i })) }
 function plMark(){ document.querySelectorAll('.pls.plsel2').forEach(e=>e.classList.remove('plsel2')); if(S.view!=='plan'||!S.plSel) return; const el=document.querySelector('[data-plf="k:'+S.plSel.d+':'+S.plSel.i+'"]'); const c=el&&el.closest('.pls'); if(c) c.classList.add('plsel2') }
-function plPost(){ document.body.classList.toggle('planv',S.view==='plan'); if(S.view==='plan'){ plFit(); plMark() } }
+function plPost(){ document.body.classList.toggle('planv',S.view==='plan'||S.view==='cal'); if(S.view==='plan'){ plFit(); plMark() } }
 /* copiar y pegar cuadros: se elige un cuadro (clic) y Cmd/Ctrl+C, luego otro cuadro y Cmd/Ctrl+V */
 document.addEventListener('mousedown',e=>{
   if(S.view!=='plan'||S.plLab||S.plEdit) return; const t=e.target&&e.target.closest?e.target.closest('[data-plf]'):null; const m=t&&String(t.dataset.plf).match(/^(k|t):(\d):(\d)$/); if(!m) return;
