@@ -4297,7 +4297,7 @@ function clMatch(m,tb,showSanc){
 }
 /* goles y expulsiones de un acta */
 function actaGoals(a){ const out=[]; [0,1].forEach(s=>(a['g'+s]||[]).forEach(x=>{const q=String(x).split(':'); const og=q[2]==='102'; out.push({min:parseInt(q[0],10)||0,side:og?1-s:s,name:goalName(q[1]),og:og,pen:q[2]==='101'})})); return out.sort((x,y)=>x.min-y.min) }
-function actaRojas(a){ const out=[]; [0,1].forEach(k=>{ try{ tarj(a,k).forEach(s=>{const x=s.split(':'); if(x[2]==='101'||x[3]==='1') out.push({min:parseInt(x[0],10)||0,side:k,name:goalName(x[1]),dbl:x[3]==='1'&&x[2]!=='101'})}) }catch(e){} }); return out.sort((x,y)=>x.min-y.min) }
+function actaRojas(a){ const out=[]; const pl=new Set(); try{ (String(typeof a.l==='string'?a.l:JSON.stringify(a.l||[])).match(/\b\d{4,}(?=:)/g)||[]).forEach(c=>pl.add(c)); [].concat(a.s0||[],a.s1||[]).forEach(z=>String(z).split(':').slice(1).forEach(c=>pl.add(c))) }catch(e){} [0,1].forEach(k=>{ try{ tarj(a,k).forEach(s=>{const x=s.split(':'); if(pl.size&&!pl.has(x[1])) return; if(x[2]==='101'||x[3]==='1') out.push({min:parseInt(x[0],10)||0,side:k,name:goalName(x[1]),dbl:x[3]==='1'&&x[2]!=='101'})}) }catch(e){} }); return out.sort((x,y)=>x.min-y.min) }
 function viewCal(){
   if(!S.loaded.actas||!S.loaded.ffcv) return '<div class="empty">Cargando calendario…</div>';
   if(S.calTeam) return viewCalTeam(S.calTeam);
