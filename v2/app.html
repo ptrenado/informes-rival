@@ -436,6 +436,13 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .rs-t i{font-style:normal;font-size:18px}.rs-t b{font:800 26px/1 var(--f-display);color:var(--c)}.rs-t small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.rs-t em{font-style:normal;font-size:11.5px;color:var(--muted)}
 .rs-bar{margin:2px 0 8px}.rs-l{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
 .rs-b{display:flex;height:34px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}.rs-b span{display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}.rs-b span small{font-weight:600;opacity:.9}
+.rs-all{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:6px 0 10px}
+.tr-ch{display:flex;align-items:flex-end;gap:10px;height:190px;max-width:440px;padding:26px 10px 4px;border-radius:14px;background:linear-gradient(180deg,#fff,rgba(15,23,42,.03));border:1px solid var(--line)}
+.tr-c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.tr-c b{position:absolute;left:0;right:0;top:-18px;text-align:center;font:800 15px/1 var(--f-display);color:var(--ink)}.tr-c small{font-size:11px;font-weight:700;color:var(--muted)}.tr-c em{font-style:normal;font-size:10.5px;color:var(--muted);min-height:12px}
+.tr-bw{flex:1;width:100%;display:flex;align-items:flex-end}.tr-bw i{position:relative;display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#F59E0B,#D97706)}
+.tr-c.top .tr-bw i{background:linear-gradient(180deg,#EF4444,#B91C1C)}.tr-c.top b{color:#B91C1C}
+@media(max-width:900px){.rf-2c,.rf-2c.w{grid-template-columns:1fr}}
 /* ---- Datos goles: toque visual ---- */
 body.glv{background-image:radial-gradient(900px 420px at 8% -5%,rgba(22,163,74,.16),transparent 60%),radial-gradient(800px 420px at 100% 0,rgba(37,99,235,.13),transparent 60%),radial-gradient(900px 500px at 50% 105%,rgba(245,158,11,.10),transparent 60%);background-attachment:fixed}
 body.glv .gwrap .panel{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(247,250,252,.92));border:1px solid rgba(15,23,42,.08);border-radius:18px;box-shadow:0 6px 22px rgba(15,23,42,.07)}
@@ -3695,7 +3702,6 @@ function fichaHTML(t){
     const sc=Object.keys(g.scor).map(k=>[k,g.scor[k].n]).sort((a,b)=>b[1]-a[1]); if(sc.length&&tf) ins.push(['🏹','Goleador: <b>'+esc(sc[0][0])+'</b> ('+sc[0][1]+' de '+tf+' goles, '+pc(sc[0][1]/tf)+')']);
     const ln=Object.keys(g.lane).map(k=>[k,g.lane[k]]).sort((a,b)=>b[1]-a[1]), tl=sum(ln.map(x=>x[1])); if(ln.length&&tl>=4) ins.push(['↔️','Carril de sus goles: <b>'+esc(ln[0][0])+'</b> ('+ln[0][1]+' de '+tl+')']);
   } }catch(e){console.error(e)}
-  if(st.esq){ const c=st.esqAll[st.esq]; ins.push(['📐','Sistema más usado: <b>'+esc(st.esq)+'</b> ('+c+' de '+n+' partidos)']) }
   { const subs=G.filter(g=>g.sub1!=null); if(subs.length) ins.push(['🔄','Primer cambio medio: min <b>'+Math.round(subs.reduce((a,g)=>a+g.sub1,0)/subs.length)+"'</b>"]) }
   { const y=st.players.reduce((a,p)=>a+p.y,0), r=st.players.reduce((a,p)=>a+p.r,0); ins.push(['🟨','Tarjetas jugadores: <b>'+y+'</b> amarillas · <b>'+r+'</b> rojas'+((st.staff.y||st.staff.r)?' · cuerpo técnico: '+st.staff.y+' am. / '+st.staff.r+' roj.':'')]) }
   if(H.pj&&V.pj) ins.push(['🏠','Puntos por partido: <b>'+(H.pts/H.pj).toFixed(2)+'</b> en casa · <b>'+(V.pts/V.pj).toFixed(2)+'</b> fuera']);
@@ -3836,7 +3842,6 @@ function concHTML(t,st,cod){
     const gh=st.games.filter(g=>g.home), ga=st.games.filter(g=>!g.home), pp=l=>l.reduce((a,g)=>a+(g.res==='G'?3:g.res==='E'?1:0),0)/Math.max(1,l.length);
     if(gh.length>=3&&ga.length>=3&&Math.abs(pp(gh)-pp(ga))>=1.2){const hi=pp(gh)>pp(ga); C.push({w:Math.abs(pp(gh)-pp(ga))*25,i:hi?'🏠':'🚌',x:'Muy distinto en casa y fuera: <b>'+(Math.round(10*pp(gh))/10)+'</b> puntos por partido en casa ('+gh.length+' part.) y <b>'+(Math.round(10*pp(ga))/10)+'</b> fuera ('+ga.length+').'})}
     const es=Object.entries(st.games.reduce((o,g)=>(o[g.esq]=(o[g.esq]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]);
-    if(es.length&&n>=5&&es[0][1]/n>=0.75) C.push({w:es[0][1]/n*30,i:'📐',x:'Sistema muy estable: <b>'+esc(es[0][0])+'</b> en '+es[0][1]+' de '+n+' partidos.'});
     C.sort((a,b)=>b.w-a.w).slice(0,5).forEach(c=>li.push([c.i,c.x]));
   }catch(e){console.error(e)}
   /* cambios */
@@ -4291,8 +4296,9 @@ function refFicha(r,ent,INF){
   const pm2=(x,n)=>n?(Math.round(100*x/n)/100).toFixed(2):'–'; const fm=d=>String(d).split('-').reverse().join('/');
   const labT=["1-15'","16-30'","31-45'","46-60'","61-75'","76-90'"];
   const kp=(c,b,sm)=>'<div style="--c:'+c+'"><b>'+b+'</b><small>'+sm+'</small></div>';
-  const kpis=(o,pen)=>'<div class="st-kpis kc'+(INF?' rpk':'')+'">'+kp('#2540D9',o.pj,'Partidos')+kp('#C9A227',pm2(o.y+(o.y2||0)+o.r+(o.xt||0),o.pj),'Tarjetas / partido')+kp('#B8860B',o.yH+'-'+o.yA,'Amarillas local-visitante')+kp('#C0392B',o.rH+'-'+o.rA,'Rojas local-visitante')+(pen?kp('#7B4FD6',pen,'Penaltis local-visitante'):'')+kp('#1E7A4C',o.w1+'-'+o.x+'-'+o.w2,'L-E-V')+kp('#6B7280',pm2(o.gl+o.gv,o.pjs),'Goles / partido')+'</div>';
-  const tramos=(ty,note)=>{const mx=Math.max(1,...ty); if(INF&&!ty.some(v=>v>0)) return ''; return '<h4 class="st-h3" style="margin-top:12px">Tarjetas por tramos de 15\'</h4><div class="st-scroll"><table class="st ctr"><thead><tr><th>Tramo</th><th>Tarjetas</th></tr></thead><tbody>'+labT.map((x,k)=>'<tr><td>'+x+'</td><td><b>'+ty[k]+'</b>'+pctBar(ty[k],mx,'var(--danger)')+'</td></tr>').join('')+'</tbody></table></div>'+(note&&!INF?'<p class="st-note">'+note+'</p>':'')};
+  const kpis=(o,pen)=>{ const t=(ic,c,b,l,sub)=>'<div class="rs-t" style="--c:'+c+'"><i>'+ic+'</i><b>'+b+'</b><small>'+l+'</small>'+(sub?'<em>'+sub+'</em>':'')+'</div>'; const n=o.pjs||o.pj||0, tot=o.w1+o.x+o.w2, pc=v=>tot?Math.round(100*v/tot)+'%':'';
+    return '<div class="rs-g rs-all">'+t('🏁','#2540D9',o.pj,'Partidos','')+t('🟨','#C9A227',pm2(o.y+(o.y2||0)+o.r+(o.xt||0),o.pj),'Tarjetas por partido','')+t('🟨','#B8860B',o.yH+' - '+o.yA,'Amarillas local - visitante','')+t('🟥','#C0392B',o.rH+' - '+o.rA,'Rojas local - visitante','')+(pen?t('🎯','#7B4FD6',String(pen).replace(/ \(.*$/,''),'Penaltis local - visitante',/solo/.test(pen)?'solo 3ª RFEF':''):'')+t('⚖️','#1E7A4C',o.w1+' - '+o.x+' - '+o.w2,'Local - empate - visitante',tot?pc(o.w1)+' · '+pc(o.x)+' · '+pc(o.w2):'')+t('⚽','#6B7280',pm2(o.gl+o.gv,o.pjs),'Goles por partido','')+'</div>' };
+  const tramos=(ty,note)=>{const mx=Math.max(1,...ty), tot=ty.reduce((a,b)=>a+b,0), top=ty.indexOf(Math.max(...ty)); if(INF&&!ty.some(v=>v>0)) return ''; return '<!--T--><h4 class="st-h3" style="margin-top:12px">Tarjetas por tramos de 15\'</h4><div class="tr-ch">'+labT.map((x,k)=>'<div class="tr-c'+(k===top&&ty[k]>0?' top':'')+'"><div class="tr-bw"><i style="height:'+Math.max(ty[k]?6:2,Math.round(100*ty[k]/mx))+'%"><b>'+ty[k]+'</b></i></div><small>'+x+'</small><em>'+(tot?Math.round(100*ty[k]/tot)+'%':'')+'</em></div>').join('')+'</div>'+(note&&!INF?'<p class="st-note">'+note+'</p>':'')+'<!--/T-->'};
   const rowsT=rs=>'<h4 class="st-h3" style="margin-top:12px">Partidos</h4><div class="st-scroll"><table class="st"><thead><tr><th>Fecha</th><th>Competición</th><th>J</th><th>Local</th><th>Res.</th><th>Visitante</th><th>Am. L/V</th><th>Rojas L/V</th></tr></thead><tbody>'+rs.map(x=>{const lev=/Levante/.test(x[3]+' '+x[5]); return '<tr'+(lev?' class="lev"':'')+'><td>'+fm(x[0])+'</td><td class="pn">'+esc(String(x[1]).replace(/ Senior.*$/,'').replace('Federación','RFEF').replace('Div. de Honor','DH'))+'</td><td>'+(x[2]||'')+'</td><td class="pn">'+esc(x[3])+'</td><td><b>'+(x[4]==null||x[6]==null?'–':x[4]+'-'+x[6])+'</b></td><td class="pn">'+esc(x[5])+'</td><td>'+x[8]+' / '+x[9]+'</td><td>'+(x[10]?x[11]+' / '+x[12]:'')+'</td></tr>'}).join('')+'</tbody></table></div>';
   const teamsT=rs=>{if(INF===true) return ''; const t={}; rs.forEach(z=>{[[z[3],z[8],z[11]],[z[5],z[9],z[12]]].forEach(q=>{const g=t[q[0]]||(t[q[0]]={pj:0,y:0,r:0}); g.pj++; g.y+=q[1]||0; g.r+=q[2]||0})}); return '<h4 class="st-h3" style="margin-top:12px">Equipos que ha arbitrado</h4><div class="st-scroll"><table class="st"><thead><tr><th>Equipo</th><th>PJ</th><th>Amarillas</th><th>Rojas</th></tr></thead><tbody>'+Object.entries(t).sort((a,b)=>b[1].pj-a[1].pj||b[1].y-a[1].y).map(([n,g])=>'<tr><td class="pn">'+esc(n)+'</td><td>'+g.pj+'</td><td>'+g.y+'</td><td>'+(g.r||'')+'</td></tr>').join('')+'</tbody></table></div>'};
   /* bloques por categoría */
@@ -4301,15 +4307,15 @@ function refFicha(r,ent,INF){
   const tot3=r?(r.y+r.y2+r.r):0, A=r?refAll(r):catStats(rows); if(!r){A.xt=0; A.y2=0}
   const mt=minTy(rows); const tyAll=(r?r.ty.slice():[0,0,0,0,0,0]).map((v,i)=>v+mt.ty[i]); const nAll=(r?r.pj:0)+rows.length, nCov=(r?r.pj:0)+mt.cov;
   let h='<h3 class="st-h3" style="margin-top:6px">Todas las categorías</h3>'+kpis(A,r?r.penH+'-'+r.penA+' (solo 3ª RFEF)':'');
-  const trAll=tramos(tyAll,'Tarjetas con minuto registrado en '+nCov+' de '+nAll+' partidos (3ª RFEF 26-27 completos; el resto, según las actas disponibles).'); if(!INF) h+=trAll;
+  const trAll=tramos(tyAll,'Tarjetas con minuto registrado en '+nCov+' de '+nAll+' partidos (3ª RFEF 26-27 completos; el resto, según las actas disponibles).'); 
   /* resumen por categoría */
   const ln=(n,g,b)=>'<tr'+(b?' class="lev"':'')+'><td class="pn">'+(b?'<b>'+esc(n)+'</b>':esc(n))+'</td><td>'+(b?'<b>'+g.pj+'</b>':g.pj)+'</td><td>'+g.y+'</td><td>'+(g.y2||'')+'</td><td>'+(g.r||'')+'</td><td><b>'+pm2(g.t,g.pj)+'</b></td></tr>';
   const L=[]; if(r) L.push(['3ª RFEF Gr. 6 · 26-27',{pj:r.pj,y:r.y,y2:r.y2,r:r.r,t:tot3}]); blocks.forEach(b=>{const o=catStats(b.rows); L.push([b.name+' · '+b.sea,{pj:o.pj,y:o.y,y2:0,r:o.r,t:o.y+o.r}])});
   const sumH='<h3 class="st-h3" style="margin-top:14px">Resumen por categoría</h3><div class="st-scroll"><table class="st"><thead><tr><th>Categoría</th><th>PJ</th><th>Amarillas</th><th>2.ª am.</th><th>Rojas</th><th>Tarj./p.</th></tr></thead><tbody>'+L.map(x=>ln(x[0],x[1],false)).join('')+ln('Total',{pj:A.pj,y:A.y,y2:A.y2||0,r:A.r,t:tot3+(A.xt||0)||A.y+A.r},true)+'</tbody></table></div><p class="st-note">3ª RFEF Gr. 6 26-27: actas oficiales de la FFCV (tarjetas con cuerpo técnico). Resto: lapreferente.com y actas RFEF (no oficial; amarillas y rojas tal como las recoge esa web).</p>';
-  h+=INF?(trAll?'<div class="rf-2c"><div>'+sumH+'</div><div>'+trAll+'</div></div>':sumH):sumH;
+  h+=trAll?'<div class="rf-2c"><div>'+sumH+'</div><div>'+trAll+'</div></div>':sumH;
   /* detalle por categoría (desplegables) */
   h+='<h3 class="st-h3" style="margin-top:14px">Detalle por categoría</h3>';
-  const two2=b=>{ if(!INF) return b; const mt=b.match(/<h4[^>]*>Tarjetas por tramos[\s\S]*?<\/table><\/div>/), mp=b.match(/<h4[^>]*>Partidos<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>(<p class="st-note">[^<]*<\/p>)?/); if(!mt||!mp) return b; return b.replace(mt[0],'').replace(mp[0],'<div class="rf-2c w"><div>'+mp[0]+'</div><div>'+mt[0]+'</div></div>') };
+  const two2=b=>{ const mt=b.match(/<!--T-->[\s\S]*?<!--\/T-->/), mp=b.match(/<h4[^>]*>Partidos<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>(<p class="st-note">[^<]*<\/p>)?/); if(!mt||!mp) return b; return b.replace(mt[0],'').replace(mp[0],'<div class="rf-2c w"><div>'+mp[0]+'</div><div>'+mt[0]+'</div></div>') };
   const det=(title,open,body)=>'<details class="rf-det"'+(open?' open':'')+'><summary>'+esc(title)+'</summary><div class="rf-detb">'+body+'</div></details>';
   if(r){
     const body=resumen(r)+tramos(r.ty,'')
@@ -4317,7 +4323,7 @@ function refFicha(r,ent,INF){
      +r.rows.map(x=>{const a=x.a, lev=a.L===LEV_COD||a.V===LEV_COD; return '<tr'+(lev?' class="lev"':'')+'><td>J'+a.j+'</td><td>'+esc(fm(a.d))+'</td><td class="pn">'+esc(FFNAME(a.L))+'</td><td><b>'+a.gl+'-'+a.gv+'</b></td><td class="pn">'+esc(FFNAME(a.V))+'</td><td>'+x.y[0]+' / '+x.y[1]+'</td><td>'+x.y2[0]+' / '+x.y2[1]+'</td><td>'+x.r[0]+' / '+x.r[1]+'</td><td>'+x.pen[0]+' / '+x.pen[1]+'</td></tr>'}).join('')+'</tbody></table></div><p class="st-note">Fila resaltada = partido del Levante B.</p>'
      +'<h4 class="st-h3" style="margin-top:12px">Equipos que ha arbitrado</h4><div class="st-scroll"><table class="st"><thead><tr><th>Equipo</th><th>PJ</th><th>Amarillas</th><th>2.ª am.</th><th>Rojas</th><th>Penaltis a favor</th></tr></thead><tbody>'
      +Object.entries(r.teams).sort((a,b)=>b[1].pj-a[1].pj||b[1].y-a[1].y).map(([c,t])=>'<tr><td class="pn">'+tcrest(+c)+esc(FFNAME(+c))+'</td><td>'+t.pj+'</td><td>'+t.y+'</td><td>'+(t.y2||'')+'</td><td>'+(t.r||'')+'</td><td>'+(t.pen||'')+'</td></tr>').join('')+'</tbody></table></div>';
-    h+=det('3ª RFEF Gr. 6 · 26-27 · '+r.pj+' partidos (actas FFCV)',true,INF?two2(INF===true?body.replace(/<h4 class="st-h3"[^>]*>Equipos que ha arbitrado<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>/g,''):body):body);
+    h+=det('3ª RFEF Gr. 6 · 26-27 · '+r.pj+' partidos (actas FFCV)',true,two2(INF===true?body.replace(/<h4 class="st-h3"[^>]*>Equipos que ha arbitrado<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>/g,''):body));
   }
   blocks.forEach(b=>{ const o=catStats(b.rows), m2=minTy(b.rows);
     let body=kpis(o,'')+tramos(m2.ty,m2.cov?'Con minuto en '+m2.cov+' de '+o.pj+' partidos.':'Sin minutos de tarjeta para esta categoría todavía.')+rowsT(b.rows)+teamsT(b.rows);
