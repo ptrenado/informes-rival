@@ -431,6 +431,11 @@ textarea.ta:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:1100px){.tm-cols{grid-template-columns:1fr}}
 @media(max-width:700px){.tm-r{grid-template-columns:64px minmax(0,1fr)}.tm-i{grid-column:1/-1;border-left:0;border-top:1px dashed rgba(120,120,120,.35);flex-direction:row;flex-wrap:wrap;gap:4px 12px}.tm-head{padding:12px}}
 
+.rs-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 12px}
+.rs-t{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:12px 8px 10px;border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,#fff),#fff 75%);border:1px solid color-mix(in srgb,var(--c) 28%,transparent);border-top:4px solid var(--c)}
+.rs-t i{font-style:normal;font-size:18px}.rs-t b{font:800 26px/1 var(--f-display);color:var(--c)}.rs-t small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.rs-t em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.rs-bar{margin:2px 0 8px}.rs-l{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.rs-b{display:flex;height:34px;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}.rs-b span{display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}.rs-b span small{font-weight:600;opacity:.9}
 /* ---- Datos goles: toque visual ---- */
 body.glv{background-image:radial-gradient(900px 420px at 8% -5%,rgba(22,163,74,.16),transparent 60%),radial-gradient(800px 420px at 100% 0,rgba(37,99,235,.13),transparent 60%),radial-gradient(900px 500px at 50% 105%,rgba(245,158,11,.10),transparent 60%);background-attachment:fixed}
 body.glv .gwrap .panel{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(247,250,252,.92));border:1px solid rgba(15,23,42,.08);border-radius:18px;box-shadow:0 6px 22px rgba(15,23,42,.07)}
@@ -4149,7 +4154,7 @@ const colChip=(nm,key)=>'<div class="rf-colw"><label>🏛️ Colegio</label><inp
 function refStats(){
   const A=(S.actas||[]).filter(a=>a&&a.c&&a.l&&a.l.length===2);
   const byRef={}; const T={pj:0,y:0,y2:0,r:0,pen:0,g:0,w1:0,x:0,w2:0};
-  const rec=c=>byRef[c]||(byRef[c]={cod:c,pj:0,asist:0,y:0,y2:0,r:0,pen:0,gl:0,gv:0,w1:0,x:0,w2:0,ty:[0,0,0,0,0,0],yH:0,yA:0,rH:0,rA:0,penH:0,penA:0,rows:[],teams:{},staffY:0});
+  const rec=c=>byRef[c]||(byRef[c]={cod:c,pj:0,asist:0,y:0,y2:0,r:0,pen:0,gl:0,gv:0,w1:0,x:0,w2:0,ty:[0,0,0,0,0,0],yH:0,yA:0,rH:0,rA:0,penH:0,penA:0,rows:[],teams:{},staffY:0,staffR:0});
   A.slice().sort((a,b)=>a.j-b.j||String(a.d).localeCompare(String(b.d))).forEach(a=>{
     (a.a||[]).forEach(s=>{const x=s.split(':'); if(x[1]!=='P') rec(x[0]).asist++});
     const pr=(a.a||[]).find(s=>/:P$/.test(s)); if(!pr) return;
@@ -4163,7 +4168,7 @@ function refStats(){
       const dbl={}; tarj(a,k).forEach(s=>{const x=s.split(':'); if(x[3]==='1') dbl[x[1]]=1});
       tarj(a,k).forEach(s=>{const x=s.split(':'); const m=+x[0], tipo=x[2], seg=x[3]==='1';
         if(!(tipo!=='101'&&!seg&&dbl[x[1]])) r.ty[tramoOf(Math.min(m,90))]++;
-        if(tipo==='101'){row.r[k]++;r.r++;T.r++;tm.r++;(k===0?r.rH++:r.rA++)}
+        if(tipo==='101'){row.r[k]++;r.r++;T.r++;tm.r++;(k===0?r.rH++:r.rA++); if(!roster[x[1]]) r.staffR++}
         else if(seg){row.y2[k]++;r.y2++;T.y2++;tm.y2++;(k===0?r.rH++:r.rA++)}
         else if(dbl[x[1]]){/* 1.ª amarilla de una doble: solo cuenta la expulsión */}
         else {row.y[k]++;r.y++;T.y++;tm.y++;(k===0?r.yH++:r.yA++); if(!roster[x[1]]) r.staffY++}});
@@ -4267,6 +4272,21 @@ function refConcHTML0(r){
 }
 function refNote(key){ const v=cvVal(key,'nota'); return '<div class="rf-note"><label class="rf-nl">Valoración del árbitro</label><textarea class="in rf-nt" rows="5" data-cv="'+esc(key)+'|nota" placeholder="Breve valoración (sobre todo tras pitarnos): estilo, criterio, carácter, cómo gestiona el juego…" aria-label="Valoración del árbitro">'+esc(v)+'</textarea></div>' }
 function refFicha(r,ent,INF){
+  const resumen=(r)=>{ const n=r.pj||1, pct=v=>Math.round(100*v/n), pY=r.y-r.staffY, pR=r.r-r.staffR, pm=(v)=>(v/n).toFixed(2);
+    const tile=(ic,c,big,lab,sub)=>'<div class="rs-t" style="--c:'+c+'"><i>'+ic+'</i><b>'+big+'</b><small>'+lab+'</small>'+(sub?'<em>'+sub+'</em>':'')+'</div>';
+    const seg=(v,c,l)=>v?'<span style="flex:'+v+';background:'+c+'" title="'+l+'"><b>'+pct(v)+'%</b><small>'+l+'</small></span>':'';
+    const hp=r.rows.reduce((o,x)=>{ if(x.pen[0]+x.pen[1]>0) o.m++; return o},{m:0});
+    return '<div class="rs-wrap"><h4 class="st-h3" style="margin-top:6px">Resumen de datos · 3ª RFEF 26-27</h4><div class="rs-g">'
+      +tile('🟨','#C9A227',pY,'Amarillas a jugadores',pm(pY)+' por partido')
+      +tile('🟥','#C0392B',pR,'Rojas a jugadores (incl. doble amarilla)',pm(pR)+' por partido')
+      +tile('📋','#B8860B',r.staffY,'Amarillas a cuerpo técnico',pm(r.staffY)+' por partido')
+      +tile('🚫','#9F1239',r.staffR,'Rojas a cuerpo técnico',pm(r.staffR)+' por partido')
+      +tile('🎯','#7B4FD6',r.pen,'Penaltis señalados',pm(r.pen)+' por partido · '+hp.m+' partidos con penalti')
+      +tile('🏠','#2540D9',r.penH+' - '+r.penA,'Penaltis a local - a visitante','')
+      +tile('🟨','#C9A227',r.yH+' - '+r.yA,'Amarillas local - visitante','')
+      +tile('🟥','#C0392B',r.rH+' - '+r.rA,'Rojas local - visitante','')
+      +'</div><div class="rs-bar" title="Resultados de sus partidos"><span class="rs-l">Resultado de sus partidos</span><div class="rs-b">'+seg(r.w1,'#1E7A4C','Gana local')+seg(r.x,'#94A3B8','Empate')+seg(r.w2,'#2540D9','Gana visitante')+'</div></div>'
+      +'<p class="st-note">Rojas a jugadores incluye las dobles amarillas; cuerpo técnico se cuenta aparte. Datos de las actas FFCV de la temporada 26-27.</p></div>'};
   const e=ent||(r&&lpFor(r.cod))||null; const rows=(e&&e.m?e.m.filter(lpKeep):[]).slice().sort((a,b)=>String(b[0]).localeCompare(a[0]));
   const pm2=(x,n)=>n?(Math.round(100*x/n)/100).toFixed(2):'–'; const fm=d=>String(d).split('-').reverse().join('/');
   const labT=["1-15'","16-30'","31-45'","46-60'","61-75'","76-90'"];
@@ -4292,7 +4312,7 @@ function refFicha(r,ent,INF){
   const two2=b=>{ if(!INF) return b; const mt=b.match(/<h4[^>]*>Tarjetas por tramos[\s\S]*?<\/table><\/div>/), mp=b.match(/<h4[^>]*>Partidos<\/h4><div class="st-scroll"><table[\s\S]*?<\/table><\/div>(<p class="st-note">[^<]*<\/p>)?/); if(!mt||!mp) return b; return b.replace(mt[0],'').replace(mp[0],'<div class="rf-2c w"><div>'+mp[0]+'</div><div>'+mt[0]+'</div></div>') };
   const det=(title,open,body)=>'<details class="rf-det"'+(open?' open':'')+'><summary>'+esc(title)+'</summary><div class="rf-detb">'+body+'</div></details>';
   if(r){
-    const body=kpis(Object.assign(catStats([]),{pj:r.pj,y:r.y,y2:r.y2,r:r.r,yH:r.yH,yA:r.yA,rH:r.rH,rA:r.rA,w1:r.w1,x:r.x,w2:r.w2,gl:r.gl,gv:r.gv,pjs:r.pj}),r.penH+'-'+r.penA)+tramos(r.ty,'')
+    const body=resumen(r)+tramos(r.ty,'')
      +'<h4 class="st-h3" style="margin-top:12px">Partidos</h4><div class="st-scroll"><table class="st"><thead><tr><th>J</th><th>Fecha</th><th>Local</th><th>Res.</th><th>Visitante</th><th>Am. L/V</th><th>2.ª am. L/V</th><th>Rojas L/V</th><th>Pen. L/V</th></tr></thead><tbody>'
      +r.rows.map(x=>{const a=x.a, lev=a.L===LEV_COD||a.V===LEV_COD; return '<tr'+(lev?' class="lev"':'')+'><td>J'+a.j+'</td><td>'+esc(fm(a.d))+'</td><td class="pn">'+esc(FFNAME(a.L))+'</td><td><b>'+a.gl+'-'+a.gv+'</b></td><td class="pn">'+esc(FFNAME(a.V))+'</td><td>'+x.y[0]+' / '+x.y[1]+'</td><td>'+x.y2[0]+' / '+x.y2[1]+'</td><td>'+x.r[0]+' / '+x.r[1]+'</td><td>'+x.pen[0]+' / '+x.pen[1]+'</td></tr>'}).join('')+'</tbody></table></div><p class="st-note">Fila resaltada = partido del Levante B.</p>'
      +'<h4 class="st-h3" style="margin-top:12px">Equipos que ha arbitrado</h4><div class="st-scroll"><table class="st"><thead><tr><th>Equipo</th><th>PJ</th><th>Amarillas</th><th>2.ª am.</th><th>Rojas</th><th>Penaltis a favor</th></tr></thead><tbody>'
