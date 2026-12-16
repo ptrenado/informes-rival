@@ -3974,10 +3974,20 @@ function rpBlocks(t){
   if(st&&rpOn('conc')){try{const c=concHTML(t,st,cod); if(c) B.push({sec:'Conclusiones',np:true,fill:true,html:c})}catch(e){console.error(e)}}
   return B.filter(b=>b.html);
 }
-function rpFixPhotos(host){
-  host.querySelectorAll('.slot .ph').forEach(ph=>{const m=(ph.getAttribute('style')||'').match(/url\((['"]?)(.*?)\1\)/); if(!m) return;
-    const im=document.createElement('img'); im.src=m[2]; im.crossOrigin='anonymous'; im.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 22%;display:block';
-    ph.style.backgroundImage='none'; ph.insertBefore(im,ph.firstChild)});
+async function rpFixPhotos(host){
+  const L=Array.prototype.slice.call(host.querySelectorAll('.slot .ph')).map(ph=>{const m=(ph.getAttribute('style')||'').match(/url\((['"]?)(.*?)\1\)/); if(!m) return Promise.resolve();
+    return new Promise(res=>{const src=new Image(); src.crossOrigin='anonymous'; let done=false; const end=()=>{if(!done){done=true;res()}}; setTimeout(end,5000);
+      src.onerror=end; src.onload=()=>{try{
+        const N=200, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d');
+        x.beginPath(); x.arc(N/2,N/2,N/2,0,Math.PI*2); x.closePath(); x.clip();
+        const w=src.naturalWidth, h=src.naturalHeight, sc=Math.max(N/w,N/h), dw=w*sc, dh=h*sc, dx=(N-dw)*0.5, dy=(N-dh)*0.22;
+        x.drawImage(src,dx,dy,dw,dh);
+        const im=document.createElement('img'); im.src=c.toDataURL('image/png'); im.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%;display:block';
+        ph.style.backgroundImage='none'; ph.insertBefore(im,ph.firstChild);
+      }catch(e){} end()};
+      src.src=m[2]})});
+  await Promise.all(L);
+  host.querySelectorAll('.slot .ev:empty').forEach(e=>{e.style.display='none'});
 }
 async function rpImages(host){
   const imgs=Array.prototype.slice.call(host.querySelectorAll('img'));
@@ -4135,7 +4145,7 @@ async function rpRenderPages(t,prog,opts){
       }
       document.body.appendChild(host);
       try{
-        rpFixPhotos(host); await rpImages(host); await rasterSvgs(host); await new Promise(r=>setTimeout(r,120)); if(prog) prog('Generando página '+(i+1)+' de '+pages.length+'…');
+        await rpFixPhotos(host); await rpImages(host); await rasterSvgs(host); await new Promise(r=>setTimeout(r,120)); if(prog) prog('Generando página '+(i+1)+' de '+pages.length+'…');
         const c=await capture(host.firstChild); const fct=c.width/(pg.portrait?794:PW); const cx=c.getContext('2d');
         if(pg.sheets){
           const n=pg.sheets.length, G=16, Wt=pg.sheets.reduce((a,x)=>a+x.w,0)+G*(n-1); let Ht=Math.max.apply(null,pg.sheets.map(x=>x.h)); const k=297/PW; if(n>1){const s0=BW/Wt*0.99; Ht=Math.max(Ht,Math.floor(BH/s0)); pg.sheets.forEach(x=>x.h=Ht)} const sc=Math.min(BW/Wt,BH/Ht)*0.99;
