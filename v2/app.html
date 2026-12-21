@@ -1250,7 +1250,7 @@ function pitchHTML(m,which,stat,hz){
   let ps=1,r5=false;
   if(hz){
     /* hoja apaisada: cada tarjeta/gol se coloca a la derecha o a la izquierda del jugador, donde no pise a nadie */
-    const W=763,Hh=394,P=pos.some(p=>p.k>=5&&p.ri>0)?.86:(pos.some(p=>p.k>=4&&p.ri>0)?.94:1);
+    const W=763,Hh=394,P=pos.some(p=>p.k>=5&&p.ri>0)?.86:1;
     const mxl=0.019*W+58, mt=40*P+0.029*Hh+2, mb=49*P+0.029*Hh+2;
     const C=pos.map((p,i)=>{const X=mxl+(W-2*mxl)*p.Fd+p.dyd, Y=mt+(Hh-mt-mb)*(p.xf/100); const pl=player(arr[i]);
       const n=pl?(chipsFor(m,pl.id).match(/class="chip/g)||[]).length:0; return {X:X,Y:Y,n:n,body:[X-50*P,Y-42*P,X+50*P,Y+50*P]}});
@@ -1265,11 +1265,11 @@ function pitchHTML(m,which,stat,hz){
   }
   if(!hz){
     const n=Math.max.apply(null,pos.map(p=>p.ri))+1; r5=pos.some(p=>p.k>=5&&p.ri>0); const H=435;
-    ps=Math.min(1,(H-23-4*(n-1))/(96+116*(n-1))); if(r5) ps=Math.min(ps,.84); ps=Math.floor(ps*100)/100;
+    ps=Math.min(1,(H-23-4*(n-1))/(96+116*(n-1))*(r5?1:1.05)); if(r5) ps=Math.min(ps,.84); ps=Math.floor(ps*100)/100;
     const sp=(H-96*ps-23)/(n-1), free=Math.max(0,sp-116*ps-4);
     pos=pos.map(p=>{const q=Object.assign({},p); q.dy=p.dy<0?-Math.min(-p.dy,Math.round(free)):0; q.s=0; q.gk=p.ri===0; return q});
   }
-  else{ const k4=pos.some(p=>p.k>=4&&p.ri>0), k5=pos.some(p=>p.k>=5&&p.ri>0); ps=k5?.86:(k4?.94:1) }
+  else{ const k5=pos.some(p=>p.k>=5&&p.ri>0); ps=k5?.86:1 }
   let h='<div class="pitch'+(hz?' hz':'')+(r5?' r5':'')+'"'+' style="--ps:'+ps+'"'+'>'+(hz?PITCHH:PITCH);
   pos.forEach((p,i)=>{h+=slotHTML(m,player(arr[i]),i,which,p)});
   return h+'</div>';
