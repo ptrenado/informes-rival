@@ -20,6 +20,8 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 <p class="warn">Sustituye los documentos que tengan el mismo nombre. Úsalo con cuidado.</p>
 <input id="file" type="file" accept=".json"><button id="imp" disabled>Cargar</button></div>
 <div class="box" id="b3" style="display:none"><b>3. Descargar copia de seguridad</b> de todo lo que hay ahora en la base de datos<br><button id="exp">Descargar copia</button></div>
+<div class="box" id="b5" style="display:none"><b>5. Importar actas de árbitros y cuerpos técnicos (25-26)</b><br>
+<p>Añade solo las actas que aún no estén en la base de datos (no duplica ni pisa las que ya hay).</p><button id="impct">Importar actas</button></div>
 <div class="box" id="b4" style="display:none"><b>4. Actualizar jornada (actas de la FFCV)</b>
 <ol style="line-height:1.5;margin:8px 0 8px 18px;padding:0">
 <li>Arrastra este botón a tu barra de favoritos (solo la primera vez): <a id="bm" href="#" style="display:inline-block;padding:6px 12px;background:#25317f;color:#fff;border-radius:8px;text-decoration:none;font-weight:700">Cargar jornada FFCV</a></li>
@@ -37,10 +39,25 @@ button{padding:9px 14px;border:0;border-radius:8px;background:#25317f;color:#fff
 (function(){
 var $=function(i){return document.getElementById(i)}, L=function(t){var l=$('log');l.textContent+=t+'\n';l.scrollTop=l.scrollHeight};
 firebase.initializeApp(window.FIREBASE_CONFIG); var auth=firebase.auth(), db=firebase.firestore();
-auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
+auth.onAuthStateChanged(function(u){ $('b2').style.display=$('b3').style.display=$('b4').style.display=$('b5').style.display=u?'block':'none'; $('who').textContent=u?('Sesión: '+u.email):''; });
 $('in').onclick=function(){auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).then(function(){L('Sesión iniciada.')}).catch(function(e){L('No se pudo entrar: '+(e.code||e.message))})};
 var DATA=null;
 $('file').onchange=function(){var f=this.files[0]; if(!f)return; var r=new FileReader(); r.onload=function(){try{DATA=JSON.parse(r.result);var n=0;Object.keys(DATA.docs).forEach(function(c){n+=Object.keys(DATA.docs[c]).length});n+=Object.keys(DATA.imgs||{}).length;L('Archivo leído: '+n+' documentos.');$('imp').disabled=false}catch(e){L('Archivo no válido.')}}; r.readAsText(f)};
+$('impct').onclick=async function(){
+  $('impct').disabled=true;
+  try{
+    var r=await fetch('arb_ct.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) throw new Error('No encuentro arb_ct.json ('+r.status+')');
+    var src=await r.json(), cur=await getDoc('ffcv','arb_ct'), had=cur&&cur.map?cur.map:{}, add={}, n=0, k;
+    for(k in src.map){ if(!Object.prototype.hasOwnProperty.call(had,k)){add[k]=src.map[k];n++} }
+    var tot=Object.keys(src.map).length;
+    if(!n){L('Actas: ya estaban las '+tot+' (nada que añadir).');$('impct').disabled=false;return}
+    if(!confirm('Hay '+tot+' actas. Ya existen '+(tot-n)+'. ¿Añadir las '+n+' nuevas?')){L('Cancelado.');$('impct').disabled=false;return}
+    var out=cur||{}; out.map=Object.assign({},had,add); out.at=src.at; out.src=out.src||src.src;
+    await putDoc('ffcv','arb_ct',out);
+    L('✔ Actas: añadidas '+n+' nuevas; ya había '+(tot-n)+'. Total ahora: '+Object.keys(out.map).length+'.');
+  }catch(e){L('ERROR: '+(e.code||e.message||e))}
+  $('impct').disabled=false;
+};
 $('imp').onclick=async function(){
   if(!DATA||!confirm('¿Cargar estos datos en la base de datos?')) return; $('imp').disabled=true;
   var items=[]; Object.keys(DATA.docs).forEach(function(c){Object.keys(DATA.docs[c]).forEach(function(id){items.push([c,id,{j:JSON.stringify(DATA.docs[c][id])}])})});
